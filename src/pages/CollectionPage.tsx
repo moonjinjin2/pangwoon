@@ -1,4 +1,3 @@
-import roomImg from '../img/background/room.png';
 import schoolImg from '../img/background/school.jpg';
 import backgroundImg from '../img/background/room.png';
 import Backdrop from '../components/Backdrop';
@@ -10,7 +9,6 @@ import IllustView from '../components/IllustView';
 import { Glyph, glyphs } from '../components/DecoFrame';
 import {
   EPISODE_CATALOG,
-  PROLOGUE,
   PROLOGUE_DATE,
   READY_BACKGROUNDS,
   PLAYER_NAME,
@@ -25,9 +23,8 @@ import {
 import { PROGRESS_KEYS, loadChoices, loadEpisodeAffection, loadSeenDates, useStoredState, type Collection } from '../utils/storage';
 
 // 에피소드의 대표 배경: 지정된 에피소드 배경, 없으면 대사가 가장 많이 나오는 배경
-// 에피소드 장면처럼 아직 준비 안 된 배경은 school.jpg로 (프롤로그는 방에서 진행)
+// 에피소드 장면처럼 아직 준비 안 된 배경은 school.jpg로
 function episodeBackground(episode: Episode) {
-  if (episode.id === PROLOGUE.id) return roomImg;
   let picked = episode.background;
   if (!picked) {
     const counts = new Map<string, number>();
@@ -44,9 +41,8 @@ function episodeBackground(episode: Episode) {
 // 일러스트가 없는 에피소드는 대표 배경 + 대표 캐릭터(이번 에피소드에서 호감도가 가장 많이 오른 히로인)로 대신 그림 (showIllust가 false면 아직 공개 전이라 일러스트를 가림)
 export function EpisodeArt({ episode, showIllust = true }: { episode: Episode; showIllust?: boolean }) {
   if (showIllust && episode.illust) return <img className="ep-card__illust" src={episode.illust} alt="" />;
-  const isPrologue = episode.id === PROLOGUE.id;
   return (
-    <div className={isPrologue ? 'ep-card__art ep-card__art--night' : 'ep-card__art'}>
+    <div className="ep-card__art">
       <Backdrop src={episodeBackground(episode)} />
       <img className="ep-card__char" src={SPEAKERS[getMainSpeaker(episode, loadChoices(episode.id), loadEpisodeAffection(episode.id))].image} alt="" />
     </div>
@@ -61,10 +57,9 @@ interface Entry {
   month: number;
 }
 
-// 본 달 (본 날짜를 기록하기 전에 본 에피소드는 프롤로그·달 에피소드('month-5')만 짐작하고, 모르면 undefined)
+// 본 달 (본 날짜를 기록하기 전에 본 에피소드는 달 에피소드('month-5')만 짐작하고, 모르면 undefined)
 function seenMonthOf(number: number, episode: Episode, seen: Record<string, string>) {
   if (seen[number]) return Number(seen[number].split('-')[1]);
-  if (episode.id === PROLOGUE.id) return Number(PROLOGUE_DATE.split('-')[1]);
   return Number(episode.id.match(/^month-(\d+)$/)?.[1]) || undefined;
 }
 
@@ -189,8 +184,8 @@ export default function CollectionPage({ onClose }: Props) {
   const [tab, setTab] = useState<'episodes' | 'cg'>('episodes');
   const [viewingCg, setViewingCg] = useState<{ cg: string; episode: Episode } | null>(null);
 
-  // 3월 프롤로그(#0)는 오프닝 영상으로 대신하므로 앨범에 보이지 않음 (저장 기록에는 남아 있어도 뺌)
-  const collected: Collection = Object.fromEntries(Object.entries(stored).filter(([, id]) => id !== PROLOGUE.id));
+  // 예전 저장 기록에 남은 프롤로그(#0)는 대본이 없어 아래에서 목록에 들어가지 않음
+  const collected: Collection = stored;
   const seen = loadSeenDates();
   const entries: Entry[] = Object.entries(collected)
     .map(([key, id]) => ({ number: Number(key), episode: EPISODE_CATALOG.find((e) => e.id === id) }))

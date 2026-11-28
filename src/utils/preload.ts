@@ -22,8 +22,11 @@ export const CORE_IMAGES = Object.values(
       '!../img/character/hayeong/hayeong.png',
       '!../img/character/hayeong/hayeong_whole.png',
       '!../img/character/hayeong/hayeong_default.png',
-      // 아직 장면에 배치하지 않은 일러스트
-      '!../img/episode/00_*.png',
+      // 예전 표정 이미지 (지금은 에피소드별 스탠딩 일러스트를 씀)
+      '!../img/character/minji/minji_{smile,bigsmile,shy_smile,less,surprised_soft}.png',
+      // 스탠딩 일러스트·일러스트(CG)는 양이 많아서 앱 시작 때 받지 않고 에피소드를 시작할 때 그 에피소드 것만 불러옴
+      '!../img/character/ep*/*.png',
+      '!../img/cg/*.png',
     ],
     { eager: true, query: '?url', import: 'default' },
   ),

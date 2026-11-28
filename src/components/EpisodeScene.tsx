@@ -9,7 +9,7 @@ import Panel from './ui/Panel';
 import ProgressBar from './ui/ProgressBar';
 import TalkBox from './ui/TalkBox';
 import { INITIAL_STATS, type StatKey, type Stats } from './StatsBox';
-import { HEROINES, PLAYER_NAME, READY_BACKGROUNDS, SPEAKERS, EXPRESSIONS, portraitImage, getReplayLines, hasRisk, type Affection, type Choice, type Episode, type EpisodeLine, type Expression, type Heroine, type Poster, type Speaker } from '../utils/episode';
+import { HEROINES, PLAYER_NAME, READY_BACKGROUNDS, SPEAKERS, portraitImage, outfitImages, getEpisodeCgs, getReplayLines, hasRisk, type Affection, type Choice, type Episode, type EpisodeLine, type Expression, type Heroine, type Poster, type Speaker } from '../utils/episode';
 import { RISK_LIMIT, boostAffection, rollRisk } from '../utils/storyStats';
 import { getWeekIndex } from '../utils/gameDate';
 import { voiceUrl } from '../utils/voice';
@@ -212,15 +212,15 @@ export default function EpisodeScene({ number, label, episode, date, background 
   const pickedBackground = lineBackground ?? background;
   const shownBackground = typeof pickedBackground === 'string' && !READY_BACKGROUNDS.has(pickedBackground) ? schoolImg : pickedBackground;
 
-  // 캐릭터 이미지를 미리 불러와서 처음 등장할 때 비어 보이지 않게 함
+  // 이 에피소드 의상의 캐릭터 이미지와 일러스트를 미리 불러와서 처음 등장할 때 비어 보이지 않게 함
   useEffect(() => {
-    const images = [...Object.values(SPEAKERS).map((s) => s.image), ...Object.values(EXPRESSIONS).flatMap((e) => Object.values(e))];
+    const images = [...Object.values(SPEAKERS).map((s) => s.image), ...outfitImages(episode.outfit), ...getEpisodeCgs(episode)];
     for (const image of images) {
       const img = new Image();
       img.src = image;
       img.decode().catch(() => { });
     }
-  }, []);
+  }, [episode]);
 
   // 대사가 바뀌면 그 대사의 더빙 음성을 재생 (넘기면 이전 음성은 끊음)
   // 여러 개면 동시에 재생하고, 모두 끝나야 자동 진행
@@ -484,7 +484,7 @@ export default function EpisodeScene({ number, label, episode, date, background 
             key={s}
             className={`episode__character episode__character--${s}${portraitVisible ? ' episode__character--shown' : ''}`}
             style={{ left: `${stagePositions[i]}%` }}
-            src={portraitImage(s, expressions[s])}
+            src={portraitImage(s, expressions[s], episode.outfit)}
             alt=""
           />
         ))}

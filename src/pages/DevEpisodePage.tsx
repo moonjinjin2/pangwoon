@@ -3,7 +3,7 @@ import Box from '../components/Box';
 import EpisodeScene from '../components/EpisodeScene';
 import IllustView from '../components/IllustView';
 import { INITIAL_STATS, STAT_LABELS, type Stats } from '../components/StatsBox';
-import { DATE_EPISODES, HEROINES, MAIN_EPISODE_LIST, SPEAKERS, getDateLabel, type Affection, type Episode } from '../utils/episode';
+import { DATE_EPISODES, HEROINES, MAIN_EPISODE_LIST, SPEAKERS, getDateLabel, setDecemberPartnerOverride, type Affection, type DecemberPartner, type Episode } from '../utils/episode';
 
 interface Props {
   gameDate: string;
@@ -42,6 +42,13 @@ export default function DevEpisodePage({ gameDate, onClose }: Props) {
   const devAffection = highAffection ? DEV_AFFECTION : NO_AFFECTION;
   // 위험도 테스트용 스탯 (위장도: 위험 상승량 감소, 정신력: 흥분 위험 회피). 나머지는 기본값
   const [devStats, setDevStats] = useState<Stats>(INITIAL_STATS);
+  // 12월 테스트에서 볼 루트 (11월에 함께한 히로인)
+  const [partner, setPartner] = useState<DecemberPartner>('minji');
+  // 테스트하는 동안만 11월 선택 기록 대신 고른 루트로 (닫으면 원래대로)
+  useEffect(() => {
+    setDecemberPartnerOverride(partner);
+    return () => setDecemberPartnerOverride(null);
+  }, [partner]);
   const setStat = (key: (typeof RISK_STATS)[number], value: number) =>
     setDevStats((prev) => ({ ...prev, [key]: Math.min(100, Math.max(0, Math.round(value) || 0)) }));
 
@@ -102,6 +109,17 @@ export default function DevEpisodePage({ gameDate, onClose }: Props) {
                   </label>
                 ))}
               </div>
+              <label className="dev-episodes__hint">
+                12월 루트 (11월에 함께한 히로인){' '}
+                <select value={partner} onChange={(e) => setPartner(e.target.value as DecemberPartner)}>
+                  {HEROINES.map((h) => (
+                    <option key={h} value={h}>
+                      {SPEAKERS[h].name}
+                    </option>
+                  ))}
+                  <option value="none">아무도 없음</option>
+                </select>
+              </label>
               {result && (
                 <p className="dev-episodes__result">
                   <strong>{result.title}</strong> 결과: {changes && changes.length > 0 ? changes.join(', ') : '변화 없음'}

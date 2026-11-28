@@ -1894,13 +1894,6 @@ body {
   background-position: center;
 }
 
-.ep-card__art--night::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(rgba(60, 30, 110, 0.55), rgba(10, 2, 6, 0.4));
-}
-
 .ep-card__char {
   position: absolute;
   top: 8%;
@@ -3531,6 +3524,16 @@ body {
   margin-bottom: 12px;
   font-size: 0.9rem;
   color: var(--g-sub);
+}
+
+.dev-episodes__hint select {
+  margin-left: 6px;
+  padding: 3px 8px;
+  font: inherit;
+  color: var(--g-text);
+  background: rgba(30, 9, 18, 0.92);
+  border: 1px solid var(--g-line);
+  border-radius: 4px;
 }
 
 /* 위험도 테스트 스탯: 설정 창과 같은 슬라이더를 두 칸으로 */

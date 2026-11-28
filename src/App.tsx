@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import StartPage from './pages/StartPage';
 import MainPage from './pages/MainPage';
 import IntroVideo from './components/IntroVideo';
-import { PROLOGUE, PROLOGUE_DATE, hasMainEpisode } from './utils/episode';
+import { hasMainEpisode } from './utils/episode';
 import { START_GAME_DATE, getMonth, getNextWeekDate, isEpisodeDay } from './utils/gameDate';
-import { DATE_KEY, PROGRESS_KEYS, clearProgress, load, markCollected, remove, save } from './utils/storage';
+import { DATE_KEY, PROGRESS_KEYS, clearProgress, load, remove, save } from './utils/storage';
 import LoadingScreen from './components/LoadingScreen';
 import { CORE_IMAGES, useMinLoading, usePreload } from './utils/preload';
 
@@ -53,13 +53,11 @@ function Game() {
   const handleNewGame = () => {
     save(DATE_KEY, START_GAME_DATE);
     clearProgress();
-    // 프롤로그는 오프닝 영상으로 대신하지만 앨범 #0에는 그대로 남김
-    markCollected(0, PROLOGUE.id, PROLOGUE_DATE);
     // 메인 화면에 처음 들어가면 가이드를 보여줌
     save(PROGRESS_KEYS.guidePending, 'true');
     setHasSave(true);
     setGameDate(START_GAME_DATE);
-    // 프롤로그 대신 오프닝 영상
+    // 오프닝은 영상으로
     setScreen('intro');
   };
 
