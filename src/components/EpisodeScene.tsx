@@ -123,6 +123,10 @@ export default function EpisodeScene({ number, label, episode, date, background 
   const [settingsOpen, setSettingsOpen] = useState(false);
   // 선택지에서 강조된 항목 (방향키·마우스로 고르고 Enter/Space로 선택)
   const [choiceIndex, setChoiceIndex] = useState(0);
+  // CG가 떠 있는 대사에 선택지가 있으면 CG를 먼저 보여 주고, 한 번 넘기면 선택지를 띄움 (넘긴 대사를 기억)
+  const [cgSeenLine, setCgSeenLine] = useState<EpisodeLine | null>(null);
+  // 선택지 중 'CG 보기'를 누르고 있는 동안 화면 UI를 숨기고 CG만 보여줌
+  const [peeking, setPeeking] = useState(false);
   // 설정에서 고른 텍스트 속도·음량 (에피소드 도중에도 우측 상단 설정에서 바꿀 수 있음)
   const [textSpeed, setTextSpeed] = useStoredState(SETTINGS_KEYS.textSpeed, DEFAULT_TEXT_SPEED);
   const [volume, setVolume] = useStoredState(SETTINGS_KEYS.bgmVolume, 50);
@@ -176,7 +180,7 @@ export default function EpisodeScene({ number, label, episode, date, background 
   const typing = typed < text.length;
   // 지금 보이는 선택지 (호감도 조건을 만족하지 않는 선택지는 숨김)
   const options = line.choices?.filter(visible);
-  const choosing = !typing && !!options;
+  const optionsReady = !typing && !!options;
   // 보이지만 조건이 모자라 고를 수 없는 선택지 (잠긴 채로 표시)
   const enabled = (choice: Choice) => {
     if (!choice.enabledWhen) return true;
@@ -205,6 +209,9 @@ export default function EpisodeScene({ number, label, episode, date, background 
     }
     if (lines[i].background) break;
   }
+  // CG가 있으면 한 번 넘긴 뒤에 선택지를 띄움
+  const waitingCg = optionsReady && !!cg && cgSeenLine !== line;
+  const choosing = optionsReady && !waitingCg;
   // 장면 전환: 지금까지 나온 대사 중 마지막으로 지정된 배경 (없으면 에피소드 배경)
   let lineBackground: string | undefined;
   for (let i = index; !lineBackground && i >= 0; i--) lineBackground = lines[i].background;
@@ -338,6 +345,8 @@ export default function EpisodeScene({ number, label, episode, date, background 
       return;
     } else if (typing) {
       setTyped(text.length);
+    } else if (waitingCg) {
+      setCgSeenLine(line);
     } else if (!choosing) {
       proceed();
     }
@@ -346,6 +355,10 @@ export default function EpisodeScene({ number, label, episode, date, background 
   // 다음 선택지까지 건너뜀 (더 없으면 에피소드 종료)
   const skip = () => {
     if (choosing || blocked) return;
+    if (waitingCg) {
+      setCgSeenLine(line);
+      return;
+    }
     const target = lines.findIndex((l, i) => i >= index && l.choices && visible(l));
     if (target === -1) {
       // 남은 대사의 위험도도 반영해서, 100에 닿으면 마지막 대사에서 들킴
@@ -416,10 +429,37 @@ export default function EpisodeScene({ number, label, episode, date, background 
     return () => clearTimeout(timer);
   });
 
+  // 'CG 보기'를 누르고 있다가 손을 떼면 (버튼이 숨은 사이 떼도) 다시 UI를 보여줌
+  useEffect(() => {
+    if (!peeking) return;
+    const stop = () => setPeeking(false);
+    const onKeyUp = (e: KeyboardEvent) => e.key.toLowerCase() === 'h' && stop();
+    window.addEventListener('pointerup', stop);
+    window.addEventListener('pointercancel', stop);
+    window.addEventListener('blur', stop);
+    window.addEventListener('keyup', onKeyUp);
+    return () => {
+      window.removeEventListener('pointerup', stop);
+      window.removeEventListener('pointercancel', stop);
+      window.removeEventListener('blur', stop);
+      window.removeEventListener('keyup', onKeyUp);
+    };
+  }, [peeking]);
+  const canPeek = choosing && !!cg;
+  useEffect(() => {
+    if (!canPeek) setPeeking(false);
+  }, [canPeek]);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       // 설정 창은 Esc를 직접 받아 닫힘
       if (settingsOpen || blocked) return;
+      // 선택지에서 H를 누르고 있으면 CG만 보기
+      if (canPeek && e.key.toLowerCase() === 'h') {
+        e.preventDefault();
+        setPeeking(true);
+        return;
+      }
       if (logOpen) {
         if (e.key === 'Escape') setLogOpen(false);
         return;
@@ -460,7 +500,7 @@ export default function EpisodeScene({ number, label, episode, date, background 
   const feedbackItems = feedback ? (Object.entries(feedback) as [Heroine, number][]).filter(([, v]) => v !== 0) : [];
 
   return (
-    <div className="episode" onClick={advance}>
+    <div className={peeking ? 'episode episode--peek' : 'episode'} onClick={advance}>
       {typeof shownBackground === 'string' ? (
         // 배경이 바뀌면 새로 그려서 페이드인
         <img key={shownBackground} className="episode__bg" src={shownBackground} alt="" aria-hidden />
@@ -549,7 +589,26 @@ export default function EpisodeScene({ number, label, episode, date, background 
 
       {choosing && (
         <div className="g-episode__choices" onClick={(e) => e.stopPropagation()}>
-          <Panel title="선택" icon="sparkle">
+          <Panel
+            title="선택"
+            icon="sparkle"
+            extra={
+              cg && (
+                <button
+                  type="button"
+                  className="g-episode__peek"
+                  title="누르고 있는 동안 CG만 보기 (H)"
+                  onPointerDown={(e) => {
+                    e.preventDefault();
+                    setPeeking(true);
+                  }}
+                  onContextMenu={(e) => e.preventDefault()}
+                >
+                  CG 보기
+                </button>
+              )
+            }
+          >
             <ul className="g-choices">
               {options!.map((choice, i) => (
                 <li key={i}>

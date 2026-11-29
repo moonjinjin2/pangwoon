@@ -51,14 +51,14 @@ export const ACTIVITIES: Record<Activity, ActivityInfo> = {
     frames: ['💼', '☕', '💰'],
     cost: 0,
     perDay: {
-      fail: { coins: 4000, health: -9 },
+      fail: { coins: 4000, health: -10 },
       normal: { coins: 8000, health: -8 },
-      success: { coins: 12000, health: -6 },
+      success: { coins: 12000, health: -4 },
     },
   },
   blood: {
     label: '피 뽑기',
-    description: '돈을 많이 벌 수 있지만 체력이 크게 깎여요. 몸 상태를 꼭 확인하세요.',
+    description: '돈을 많이 벌 수 있지만 체력이 크게 깎여요. 한 달에 한 주만 할 수 있어요.',
     icon: '🩸',
     color: '#d8475f',
     message: '헌혈의 집에서 피를 뽑습니다...',
@@ -67,7 +67,7 @@ export const ACTIVITIES: Record<Activity, ActivityInfo> = {
     perDay: {
       fail: { coins: 20000, health: -18 },
       normal: { coins: 45000, health: -16 },
-      success: { coins: 60000, health: -14 },
+      success: { coins: 60000, health: -10 },
     },
   },
   rest: {
@@ -80,9 +80,9 @@ export const ACTIVITIES: Record<Activity, ActivityInfo> = {
     frames: ['🛏️', '💤', '😪'],
     cost: 0,
     perDay: {
-      fail: { health: 10 },
-      normal: { health: 15 },
-      success: { health: 20 },
+      fail: { health: 4 },
+      normal: { health: 6 },
+      success: { health: 12 },
     },
   },
   meditate: {
@@ -95,9 +95,9 @@ export const ACTIVITIES: Record<Activity, ActivityInfo> = {
     frames: ['🕯️', '🌙', '🧘'],
     cost: 0,
     perDay: {
-      fail: { mental: 1, health: -9 },
-      normal: { mental: 2, health: -8 },
-      success: { mental: 3, health: -6 },
+      fail: { health: -9 },
+      normal: { mental: 1, health: -8 },
+      success: { mental: 2, health: -4 },
     },
   },
   tanning: {
@@ -110,12 +110,22 @@ export const ACTIVITIES: Record<Activity, ActivityInfo> = {
     frames: ['🧴', '✨', '🪞'],
     cost: 0,
     perDay: {
-      fail: { health: -14 },
-      normal: { charm: 1, health: -12 },
-      success: { charm: 1, health: -10 },
+      fail: { health: -16 },
+      normal: { charm: 1, health: -14 },
+      success: { charm: 2, health: -10 },
     },
   },
 };
+
+// 한 달에 한 주만 고를 수 있는 활동 (다음 달이 되면 다시 고를 수 있음)
+export const MONTHLY_ONCE: Activity[] = ['blood'];
+
+// 이 주차에 고를 수 없는 활동인지 (같은 달 다른 주차에 이미 골랐으면 잠김). 잠겼으면 그 주차 번호(0부터)
+export function getLockedWeek(plans: Activity[], week: number, activity: Activity): number | null {
+  if (!MONTHLY_ONCE.includes(activity)) return null;
+  const other = plans.findIndex((plan, i) => i !== week && plan === activity);
+  return other === -1 ? null : other;
+}
 
 export const ACTIVITY_ORDER: Activity[] = ['job', 'blood', 'rest', 'meditate', 'tanning'];
 

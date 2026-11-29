@@ -4,7 +4,7 @@ import Icon, { ACTIVITY_ICONS } from './Icon';
 import Panel from './ui/Panel';
 import { effectLabel } from './Activity';
 import { formatMonthDay, getMonthWeeks, getWeekIndex, isWeekDone } from '../utils/gameDate';
-import { ACTIVITIES, getEffectDirections, type Activity } from '../utils/activity';
+import { ACTIVITIES, getEffectDirections, getLockedWeek, type Activity } from '../utils/activity';
 
 export type { Activity };
 
@@ -58,6 +58,7 @@ export default function MonthPlan({ gameDate, plans, onChangePlan }: Props) {
         <ActivityModal
           title={`${editing + 1}주차 활동 선택`}
           current={plans[editing]}
+          bloodLockedWeek={getLockedWeek(plans, editing, 'blood')}
           onSelect={(activity) => {
             onChangePlan(editing, activity);
             setEditing(null);

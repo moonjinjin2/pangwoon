@@ -22,7 +22,7 @@ import DevEpisodePage from './DevEpisodePage';
 import ShopPage from './ShopPage';
 import { MAIN_GUIDE } from '../utils/guide';
 import { MAIN_BGM, useBgm } from '../utils/bgm';
-import { ACTIVITIES, getWeekCost, getWeekResult, rollDays, type Effect, type Grade } from '../utils/activity';
+import { ACTIVITIES, getLockedWeek, getWeekCost, getWeekResult, rollDays, type Effect, type Grade } from '../utils/activity';
 import type { Item } from '../utils/gacha';
 import { HEROINES, PLAYER_NAME, getEpisode, hasMainEpisode, type Affection, type Heroine } from '../utils/episode';
 import { getWeekIndex, isEpisodeDay } from '../utils/gameDate';
@@ -53,7 +53,12 @@ export default function MainPage({ gameDate, onExit, onGameOver, onProceed }: Pr
   // 진행 상황은 새로고침해도 유지되도록 저장
   const [storedPlans, setPlans] = useStoredState(PROGRESS_KEYS.plans, initialPlans);
   // 예전 저장에 지금은 없는 활동(공부·쉬기 등)이 남아 있으면 그 주는 기본 활동으로
-  const plans = storedPlans.map((plan, i) => (plan in ACTIVITIES ? plan : initialPlans[i]));
+  // 피 뽑기는 한 달에 한 주만: 예전 저장에 여러 주가 잡혀 있으면 첫 주만 남김
+  const plans = storedPlans.map((plan, i) => {
+    if (!(plan in ACTIVITIES)) return initialPlans[i];
+    const lockedWeek = getLockedWeek(storedPlans, i, plan);
+    return lockedWeek !== null && lockedWeek < i ? initialPlans[i] : plan;
+  });
   const [stats, setStats] = useStoredState(PROGRESS_KEYS.stats, INITIAL_STATS);
   const [coins, setCoins] = useStoredState(PROGRESS_KEYS.coins, START_COINS);
   // 에피소드 위험도가 100에 닿아 정체가 들킴 (배드 엔딩)

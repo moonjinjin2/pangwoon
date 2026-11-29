@@ -27,13 +27,16 @@ import { playSound, usePlayOnce, type Sound } from '../utils/sfx';
 interface ModalProps {
   title: string;
   current: Activity;
+  // 피 뽑기를 이미 고른 같은 달 다른 주차 (0부터). 있으면 피 뽑기 잠김
+  bloodLockedWeek?: number | null;
   onSelect: (activity: Activity) => void;
   onClose: () => void;
 }
 
 const GRID_ACTIVITIES = ACTIVITY_ORDER.filter((key) => key !== 'blood');
 
-export function ActivityModal({ title, current, onSelect, onClose }: ModalProps) {
+export function ActivityModal({ title, current, bloodLockedWeek = null, onSelect, onClose }: ModalProps) {
+  const bloodLocked = bloodLockedWeek !== null;
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -69,7 +72,14 @@ export function ActivityModal({ title, current, onSelect, onClose }: ModalProps)
       <button
         type="button"
         data-sfx="confirm"
-        className={['g-activity g-activity--blood', current === 'blood' && 'g-activity--current'].filter(Boolean).join(' ')}
+        className={[
+          'g-activity g-activity--blood',
+          current === 'blood' && 'g-activity--current',
+          bloodLocked && 'g-activity--locked',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        disabled={bloodLocked}
         onClick={() => onSelect('blood')}
       >
         <span className="g-activity__icon">
@@ -77,7 +87,11 @@ export function ActivityModal({ title, current, onSelect, onClose }: ModalProps)
         </span>
         <span className="g-activity__info">
           <span className="g-activity__label">{ACTIVITIES.blood.label}</span>
-          <span className="g-activity__warning">{ACTIVITIES.blood.description}</span>
+          <span className="g-activity__warning">
+            {bloodLocked
+              ? `이번 달은 ${bloodLockedWeek + 1}주차에 이미 골랐어요. 다음 달에 다시 고를 수 있어요.`
+              : ACTIVITIES.blood.description}
+          </span>
         </span>
       </button>
     </Dialog>,
