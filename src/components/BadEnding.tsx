@@ -3,6 +3,8 @@ import { PLAYER_NAME } from '../utils/episode';
 import { formatFullDate } from '../utils/gameDate';
 import { usePlayOnce } from '../utils/sfx';
 import type { EndingKind } from './StatsBox';
+import healthCg from '../img/cg/BAD_01_체력0.png';
+import exposedCg from '../img/cg/BAD_02_위험도100.png';
 
 interface Props {
   // health: 건강 악화(체력 0), exposed: 정체 발각(에피소드 위험도 100)
@@ -11,13 +13,15 @@ interface Props {
   onRestart: () => void;
 }
 
-const ENDINGS: Record<EndingKind, { title: string; story: (name: string) => string[] }> = {
+const ENDINGS: Record<EndingKind, { title: string; cg: string; story: (name: string) => string[] }> = {
   health: {
     title: '건강 악화',
+    cg: healthCg,
     story: (name) => ['몸을 돌보지 않고 버텨온 나날들.', '바닥난 체력은 결국 한계를 넘었고,', `${name}은 병상에서 다시 일어나지 못했다...`],
   },
   exposed: {
     title: '정체 발각',
+    cg: exposedCg,
     story: (name) => ['끝까지 숨겨왔던 비밀.', '드러난 송곳니와 붉게 빛나는 눈동자 앞에서,', `${name}의 평범한 대학 생활은 그날로 끝이 났다...`],
   },
 };
@@ -29,7 +33,7 @@ const PHASE_TIMES = [1600, 3000, 4600];
 export default function BadEnding({ kind, gameDate, onRestart }: Props) {
   const [phase, setPhase] = useState(0);
   const done = phase >= 3;
-  const { title, story } = ENDINGS[kind];
+  const { title, cg, story } = ENDINGS[kind];
 
   // 숨이 죽어가는 소리
   usePlayOnce('dead');
@@ -52,6 +56,8 @@ export default function BadEnding({ kind, gameDate, onRestart }: Props) {
 
   return (
     <div className={`bad-ending bad-ending--${phase}`} role="dialog" aria-modal aria-label={`${title} 엔딩`}>
+      {/* 심전도가 멈춘 뒤 엔딩 일러스트가 떠오름 */}
+      <div className="bad-ending__cg" style={{ backgroundImage: `url(${cg})` }} aria-hidden />
       <div className="bad-ending__flash" aria-hidden />
       {/* 뛰던 심전도가 일직선으로 */}
       <svg className="bad-ending__ecg" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden>

@@ -96,6 +96,22 @@ export default function ShopPage({ coins, stats, onSpend, onUseItems, onClose }:
   // 보관함 효과 필터 (고른 효과가 있는 아이템만)
   const [filter, setFilter] = useState<ItemFilter>('all');
   const shown = owned.filter((item) => matchesFilter(item, filter));
+  // 여러 개 선택 모드: 카드를 누르면 상세 창 대신 선택·해제 (아이템마다 1개씩)
+  const [selecting, setSelecting] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  // 다 써서 보관함에서 사라진 아이템은 빼고 셈
+  const selectedItems = owned.filter((item) => selectedIds.has(item.id));
+  const stopSelecting = () => {
+    setSelecting(false);
+    setSelectedIds(new Set());
+  };
+  const toggleSelected = (id: string) =>
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
 
   // Esc: 아이템 목록·상세 창이 열려 있으면 그것만 닫음 (뽑기 연출 중에는 연출 쪽에서 처리)
   useEffect(() => {
@@ -103,11 +119,18 @@ export default function ShopPage({ coins, stats, onSpend, onUseItems, onClose }:
       if (e.key !== 'Escape') return;
       if (catalogOpen) setCatalogOpen(false);
       else if (detailItem) setDetailItem(null);
-      else if (!results) onClose();
+      else if (results) return;
+      else if (selecting) stopSelecting();
+      else onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, catalogOpen, detailItem, results]);
+  }, [onClose, catalogOpen, detailItem, results, selecting]);
+
+  // 아이템을 다 쓰면 선택 모드도 끝냄
+  useEffect(() => {
+    if (owned.length === 0) stopSelecting();
+  }, [owned.length]);
 
   // 고른 효과의 아이템을 다 쓰면 전체 보기로
   useEffect(() => {
@@ -234,9 +257,21 @@ export default function ShopPage({ coins, stats, onSpend, onUseItems, onClose }:
         <aside className="dates__panel gacha-bag">
           <div className="dates__head">
             <h3>보관함</h3>
-            <span className="shop__hint">
-              {owned.length} / {ITEMS.length}종
-            </span>
+            <div className="gacha-bag__head-side">
+              <span className="shop__hint">
+                {owned.length} / {ITEMS.length}종
+              </span>
+              {owned.length > 0 && (
+                <button
+                  type="button"
+                  className="gacha-bag__filter gacha-bag__select-toggle"
+                  aria-pressed={selecting}
+                  onClick={() => (selecting ? stopSelecting() : setSelecting(true))}
+                >
+                  {selecting ? '선택 취소' : '여러 개 사용'}
+                </button>
+              )}
+            </div>
           </div>
 
           {owned.length > 0 && (
@@ -262,13 +297,56 @@ export default function ShopPage({ coins, stats, onSpend, onUseItems, onClose }:
           {owned.length === 0 ? (
             <p className="gacha-bag__empty">아직 뽑은 아이템이 없어요</p>
           ) : (
-            <ul className="gacha-bag__grid">
+            <ul className={selecting ? 'gacha-bag__grid gacha-bag__grid--selecting' : 'gacha-bag__grid'}>
               {shown.map((item) => (
                 <li key={item.id}>
-                  <ItemCard item={item} count={inventory[item.id]} onClick={() => setDetailItem(item)} />
+                  <ItemCard
+                    item={item}
+                    count={inventory[item.id]}
+                    selected={selecting ? selectedIds.has(item.id) : undefined}
+                    onClick={() => (selecting ? toggleSelected(item.id) : setDetailItem(item))}
+                  />
                 </li>
               ))}
             </ul>
+          )}
+
+          {/* 선택 모드: 고른 개수 · 합친 효과 · 한 번에 사용 */}
+          {selecting && (
+            <div className="gacha-bag__actionbar" role="region" aria-label="선택한 아이템">
+              <span className="gacha-bag__summary">
+                {selectedItems.length > 0 ? (
+                  <>
+                    <b>{selectedItems.length}개 선택</b>
+                    <span>{describeEffects(selectedItems)}</span>
+                  </>
+                ) : (
+                  <span>사용할 아이템을 눌러 고르세요</span>
+                )}
+              </span>
+              <button
+                type="button"
+                className="gacha-bag__filter"
+                // 지금 보이는(필터 적용) 아이템을 모두 고름
+                disabled={shown.every((item) => selectedIds.has(item.id))}
+                onClick={() => setSelectedIds((prev) => new Set([...prev, ...shown.map((i) => i.id)]))}
+              >
+                모두 선택
+              </button>
+              {/* 아이템 사용 소리가 따로 나므로 클릭음 없음 */}
+              <button
+                type="button"
+                className="gacha-bag__use"
+                data-sfx="none"
+                disabled={selectedItems.length === 0}
+                onClick={() => {
+                  consumeItems(selectedItems);
+                  stopSelecting();
+                }}
+              >
+                사용
+              </button>
+            </div>
           )}
         </aside>
       </div>

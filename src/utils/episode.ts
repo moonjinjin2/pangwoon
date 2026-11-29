@@ -263,8 +263,8 @@ export const READY_BACKGROUNDS = new Set<string>([
   winterRoseGardenBg,
 ]);
 
-// 11월 데이트: 호감도 80 이상이면 초대받고 데이트 상대로 고를 수 있음
-const DATE_AFFECTION = 80;
+// 11월 데이트: 호감도 60 이상이면 초대받고 데이트 상대로 고를 수 있음
+const DATE_AFFECTION = 60;
 const canDate = (heroine: Heroine) => (affection: Affection) => affection[heroine] >= DATE_AFFECTION;
 const anyDate = (affection: Affection) => HEROINES.some((h) => affection[h] >= DATE_AFFECTION);
 const noDate = (affection: Affection) => !anyDate(affection);
@@ -2173,10 +2173,10 @@ const EPISODES: Record<number, Episode> = {
       { text: '민지가 에밀리의 무릎을 차 무릎을 꿇리고 다리를 잡았다.' },
       { speaker: 'minji', text: '시영아 빨리 와! 뭐해!', expression: 'bigsmile', voice: 'ep4/민지/민지12' },
       { speaker: 'siyeong', text: '어…어…네!', expression: 'surprised', voice: 'ep4/시영/시영6' },
-      { text: '시영이 에밀리의 손을 잡는다.' },
+      { text: '시영이 에밀리의 손을 잡는다.', cg: cg('수영장 에피소드_에밀리 들어올리기_01') },
       { name: '민지·시영', text: '하나, 둘, 셋!!!!', voice: ['ep4/민지/민지13', 'ep4/시영/시영7'] },
       { text: '그냥 파도풀에 던지는 장난이었지만 에밀리는 굉장히 과장되게 멀리멀리 날아갔다. 무슨 사람을 공 던지듯이……?' },
-      { text: '에밀리는 저 멀리 떨어진 뒤 사람을 죽일 듯한 표정으로 접영을 하며 헤엄쳐 왔다.' },
+      { text: '에밀리는 저 멀리 떨어진 뒤 사람을 죽일 듯한 표정으로 접영을 하며 헤엄쳐 왔다.', cg: cg('수영장 에피소드_에밀리 들어올리기_02') },
       { text: '그런데 파도풀 가장자리에 닿을 때 물에 휩쓸린 비키니 끈이 풀려버렸다. 에밀리는 깜짝 놀라 수영복을 붙잡았다.', cg: cg('04_59') },
       { speaker: 'emily', text: '꺄악! 야, 너네 때문에 끈 풀렸잖아! 미친 거 아니야?!', expression: 'surprised', voice: 'ep4/에밀리/에밀리7' },
       { speaker: 'emily', text: '하, 하영! 거기 수건 좀 줘!', expression: 'special', voice: 'ep4/에밀리/에밀리8' },
@@ -2764,7 +2764,7 @@ const EPISODES: Record<number, Episode> = {
       { text: '네 사람은 카페를 뒤로하고 돌아갔다.', hidePortrait: true },
     ],
   },
-  // EP 7. 기숙사의 밤 (호감도 80 이상인 히로인과 데이트)
+  // EP 7. 기숙사의 밤 (호감도 60 이상인 히로인과 데이트)
   11: {
     id: 'month-11',
     title: '기숙사의 밤',
@@ -2815,7 +2815,7 @@ const EPISODES: Record<number, Episode> = {
         ],
       },
 
-      // 민지의 방문 (민지 호감도 80 이상)
+      // 민지의 방문 (민지 호감도 60 이상)
       ...onlyIf(canDate('minji'), [
         { text: '똑똑똑!', hidePortrait: true },
         { speaker: 'minji', text: '{name}! 너 안에 있지? 문 열어 봐.', expression: 'bigsmile', voice: 'ep7/민지/민지3' },
@@ -2834,7 +2834,7 @@ const EPISODES: Record<number, Episode> = {
         { text: '민지는 내 대답을 재촉하듯 바라보다가 복도 쪽으로 걸어갔다.' },
       ]),
 
-      // 에밀리의 초대 (에밀리 호감도 80 이상)
+      // 에밀리의 초대 (에밀리 호감도 60 이상)
       ...onlyIf(canDate('emily'), [
         { text: '휴대폰이 짧게 울렸다. 에밀리에게서 온 문자였다.', hidePortrait: true },
         { speaker: 'emily', text: '「오늘 밤 학교 뒤 정원으로 올 수 있니? …긴히 할 이야기가 있는데……」', expression: 'special', voice: 'ep7/에밀리/에밀리3' },
@@ -2844,7 +2844,7 @@ const EPISODES: Record<number, Episode> = {
         { speaker: 'player', text: '(저번 인간 세상 실습에서 내 모습을 보고 뭔가 눈치챈 걸까. 설마 내가 인간이라는 걸…….)' },
       ]),
 
-      // 울면서 찾아온 시영 (시영 호감도 80 이상)
+      // 울면서 찾아온 시영 (시영 호감도 60 이상)
       ...onlyIf(canDate('siyeong'), [
         { text: '잠시 뒤 방문을 두드리는 소리가 났다. 작고 조심스러운 소리였다.', hidePortrait: true },
         { text: '문을 열자 시영이가 서 있었다. 내 얼굴을 보자마자 시영이는 고개를 숙였다.', stage: ['siyeong'], cg: cg('07_78') },
@@ -2863,7 +2863,7 @@ const EPISODES: Record<number, Episode> = {
         { text: '나는 시영이를 복도의 의자에 앉히고 잠시 이야기를 들어 주었다.', background: dormHallBg, stage: ['siyeong'] },
       ]),
 
-      // 데이트 상대 선택 (세 히로인 모두 보이고, 호감도 80 이상인 히로인만 고를 수 있음)
+      // 데이트 상대 선택 (세 히로인 모두 보이고, 호감도 60 이상인 히로인만 고를 수 있음)
       {
         text: '오늘 밤은 누구와 함께할까?',
         hidePortrait: true,
@@ -2871,7 +2871,7 @@ const EPISODES: Record<number, Episode> = {
           { text: '민지와 함께 몰래 인간 세상으로 간다.', affection: {}, enabledWhen: canDate('minji'), lockedText: DATE_LOCKED, reply: MINJI_ROUTE },
           { text: '에밀리가 부른 학교 뒤 정원으로 간다.', affection: {}, enabledWhen: canDate('emily'), lockedText: DATE_LOCKED, reply: EMILY_ROUTE },
           { text: '시영이와 함께 나가 이야기를 듣는다.', affection: {}, enabledWhen: canDate('siyeong'), lockedText: DATE_LOCKED, reply: SIYEONG_ROUTE },
-          // 아무도 고를 수 없을 때만 나옴 (세 히로인 모두 호감도 80 미만)
+          // 아무도 고를 수 없을 때만 나옴 (세 히로인 모두 호감도 60 미만)
           {
             text: '오늘 밤은 혼자 보낸다.',
             affection: {},

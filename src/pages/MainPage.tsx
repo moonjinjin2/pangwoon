@@ -4,7 +4,7 @@ import hayeongImg from '../img/character/hayeong/hayeong_main.png';
 import MonthPlan, { type Activity } from '../components/MonthPlan';
 import Backdrop from '../components/Backdrop';
 import { ActivityResult, ActivityScene } from '../components/Activity';
-import AffectionBox, { MAX_AFFECTION, REVEAL_PRICE } from '../components/AffectionBox';
+import AffectionBox, { GIFT_AFFECTION, GIFT_PRICE, MAX_AFFECTION } from '../components/AffectionBox';
 import EpisodeScene from '../components/EpisodeScene';
 import FundsAlert from '../components/FundsAlert';
 import GuideTour from '../components/GuideTour';
@@ -20,6 +20,7 @@ import TalkBox from '../components/ui/TalkBox';
 import CollectionPage from './CollectionPage';
 import DevEpisodePage from './DevEpisodePage';
 import ShopPage from './ShopPage';
+import { playSound } from '../utils/sfx';
 import { MAIN_GUIDE } from '../utils/guide';
 import { MAIN_BGM, useBgm } from '../utils/bgm';
 import { ACTIVITIES, getLockedWeek, getWeekCost, getWeekResult, rollDays, type Effect, type Grade } from '../utils/activity';
@@ -47,7 +48,6 @@ const initialAffection: Affection = { minji: 0, siyeong: 0, emily: 0 };
 const initialDangerWarned: Record<DangerKind, boolean> = { health: false };
 
 // 호감도는 비공개, 골드를 내야 볼 수 있음
-const initialRevealed: Record<Heroine, boolean> = { minji: false, siyeong: false, emily: false };
 
 export default function MainPage({ gameDate, onExit, onGameOver, onProceed }: Props) {
   // 진행 상황은 새로고침해도 유지되도록 저장
@@ -66,7 +66,6 @@ export default function MainPage({ gameDate, onExit, onGameOver, onProceed }: Pr
   // 이번 주 활동 비용이 모자라 진행하지 못할 때 띄우는 알림
   const [fundsAlert, setFundsAlert] = useState(false);
   const [affection, setAffection] = useStoredState(PROGRESS_KEYS.affection, initialAffection);
-  const [revealed, setRevealed] = useStoredState(PROGRESS_KEYS.revealed, initialRevealed);
   const [playing, setPlaying] = useState(false);
   // 활동 움짤이 끝나면 메인 화면으로 돌아와 결과창 표시
   const [showResult, setShowResult] = useState(false);
@@ -197,10 +196,11 @@ export default function MainPage({ gameDate, onExit, onGameOver, onProceed }: Pr
     setPlaying(true);
   };
 
-  const revealAffection = (heroine: Heroine) => {
-    if (coins < REVEAL_PRICE || revealed[heroine]) return;
-    setCoins(coins - REVEAL_PRICE);
-    setRevealed({ ...revealed, [heroine]: true });
+  const giveGift = (heroine: Heroine) => {
+    if (coins < GIFT_PRICE || affection[heroine] >= MAX_AFFECTION) return;
+    setCoins(coins - GIFT_PRICE);
+    setAffection({ ...affection, [heroine]: Math.min(MAX_AFFECTION, affection[heroine] + GIFT_AFFECTION) });
+    playSound('likability');
   };
 
   return (
@@ -232,7 +232,7 @@ export default function MainPage({ gameDate, onExit, onGameOver, onProceed }: Pr
       />
       <div className="main__right">
         <StatsBox stats={stats} />
-        <AffectionBox affection={affection} revealed={revealed} coins={coins} onReveal={revealAffection} />
+        <AffectionBox affection={affection} coins={coins} onGift={giveGift} />
       </div>
       {/* 하단: 대화창 + 행동 선택 창 */}
       <div className="main__bottom">

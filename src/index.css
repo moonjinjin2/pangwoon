@@ -3358,6 +3358,27 @@ body {
   background: #0b0306;
 }
 
+.bad-ending__cg {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+  opacity: 0;
+  transition: opacity 1.6s ease;
+}
+
+/* 일러스트 위에 어두운 막을 덮어 엔딩 문구가 읽히게 */
+.bad-ending__cg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgba(11, 3, 6, 0.72), rgba(11, 3, 6, 0.4) 70%);
+}
+
+.bad-ending--2 .bad-ending__cg,
+.bad-ending--3 .bad-ending__cg {
+  opacity: 1;
+}
+
 .bad-ending__flash {
   position: absolute;
   inset: 0;
@@ -4002,6 +4023,118 @@ body {
 }
 
 .gacha-bag__filter:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.gacha-bag__head-side {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* 여러 개 사용 켜짐: 필터와 같은 칩, 켜져 있으면 진홍 */
+.gacha-bag__select-toggle {
+  padding: 4px 12px;
+}
+
+/* 선택 모드: 고르지 않은 카드는 살짝 어둡게 */
+.gacha-bag__grid--selecting .item-card:not(.item-card--selected) {
+  filter: brightness(0.7);
+}
+
+/* 고른 카드: 금빛 테 + 빛 (gothic.css·마우스 올림 그림자보다 우선) */
+.gacha-bag__grid .item-card.item-card--selected {
+  box-shadow:
+    0 0 0 2px #f3dcb6,
+    0 0 16px rgba(243, 220, 182, 0.55);
+}
+
+/* 선택 표시: 그림 오른쪽 위 동그라미 (고르면 금빛 체크) */
+.item-card__check {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  background: rgba(16, 4, 9, 0.8);
+  border: 1.5px solid rgba(243, 220, 182, 0.7);
+  border-radius: 50%;
+}
+
+.item-card--selected .item-card__check {
+  background: linear-gradient(180deg, #f6e3c0, #c99a6c);
+  border-color: #fff3dc;
+}
+
+.item-card__check svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: #2a0b17;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 선택 모드 아래쪽 바: 고른 개수 · 합친 효과 · 모두 선택 · 사용 */
+.gacha-bag__actionbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* 양옆은 패널 모서리 장식을 비켜 감 */
+  padding: 12px 40px;
+  background: rgba(16, 4, 9, 0.9);
+  border-top: 1px solid var(--g-line);
+}
+
+.gacha-bag__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  flex: 1;
+  min-width: 0;
+  font-size: 0.82rem;
+  color: var(--g-sub);
+}
+
+.gacha-bag__summary b {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: 1rem;
+  color: #f3dcb6;
+}
+
+.gacha-bag__use {
+  padding: 7px 26px;
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  letter-spacing: 0.1em;
+  color: #fff3ef;
+  background:
+    var(--g-grain) padding-box,
+    linear-gradient(180deg, #8e1c39, var(--g-crimson) 55%, #5c0f23) padding-box,
+    var(--g-metal) border-box;
+  border: 1.5px solid transparent;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: filter 0.15s, transform 0.1s;
+}
+
+.gacha-bag__use:hover:not(:disabled),
+.gacha-bag__use:focus-visible {
+  outline: none;
+  filter: drop-shadow(0 0 8px var(--g-glow)) brightness(1.1);
+}
+
+.gacha-bag__use:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.gacha-bag__use:disabled {
   cursor: default;
   opacity: 0.4;
 }

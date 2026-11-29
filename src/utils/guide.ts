@@ -1,5 +1,5 @@
 import type { GuideStep } from '../components/GuideTour';
-import { REVEAL_PRICE } from '../components/AffectionBox';
+import { GIFT_AFFECTION, GIFT_PRICE } from '../components/AffectionBox';
 
 const gold = (n: number) => `${n.toLocaleString('en-US')}G`;
 
@@ -32,7 +32,7 @@ export const MAIN_GUIDE: GuideStep[] = [
   },
   {
     title: '호감도',
-    text: `에밀리 · 서시영 · 송민지의 호감도예요.\n한 명당 ${gold(REVEAL_PRICE)}을 내면 계속 볼 수 있어요.\n에피소드에서 고른 선택지에 따라 오르내려요.`,
+    text: `에밀리 · 서시영 · 송민지의 호감도예요.\n선물하기로 ${gold(GIFT_PRICE)}을 쓰면 호감도가 ${GIFT_AFFECTION} 올라요.\n에피소드에서 고른 선택지에 따라 오르내려요.`,
     target: ['.main__right > :nth-child(2)'],
   },
   {

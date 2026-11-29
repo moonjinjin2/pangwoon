@@ -9,7 +9,6 @@ export const PROGRESS_KEYS = {
   stats: 'stats',
   coins: 'coins',
   affection: 'affection',
-  revealed: 'revealed',
   // 상점 가챠로 뽑은 아이템 보관함
   items: 'items',
   collection: 'collection',
