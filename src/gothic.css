@@ -1353,7 +1353,7 @@
   color: #f3cfd3;
 }
 
-/* 피 뽑기: 2x2 칸 밑에 가로로 길게, 핏빛 단색 경고 카드 */
+/* 채혈: 2x2 칸 밑에 가로로 길게, 핏빛 단색 경고 카드 */
 .g-activity--blood,
 .g-activity--blood:hover {
   width: 100%;
@@ -1415,7 +1415,7 @@
   color: #ffd8df;
 }
 
-/* 피 뽑기 월 1회 잠금 */
+/* 채혈 월 1회 잠금 */
 .g-activity--blood.g-activity--locked,
 .g-activity--blood.g-activity--locked:hover {
   cursor: not-allowed;

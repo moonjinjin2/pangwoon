@@ -295,6 +295,7 @@ export default function EpisodeScene({ number, label, episode, date, background 
     if (!replay) {
       setFeedback(gained);
       if (Object.values(gained).some((v) => v > 0)) playSound('likability');
+      else if (Object.values(gained).some((v) => v < 0)) playSound('likabilityDown');
     }
   };
 
@@ -314,6 +315,11 @@ export default function EpisodeScene({ number, label, episode, date, background 
     }
     total = Math.max(0, Math.min(RISK_LIMIT, total));
     setRisk({ total, last });
+    // 위험도 문구와 같이 효과음 (정신력으로 회피했을 때는 위험도가 바뀌지 않아 소리 없음)
+    if (last && !last.avoided) {
+      if (last.amount > 0) playSound('riskUp');
+      else if (last.amount < 0) playSound('riskDown');
+    }
     gainAffection(changes);
     setIndex(target);
     setTyped(0);
@@ -510,15 +516,8 @@ export default function EpisodeScene({ number, label, episode, date, background 
         shownBackground
       )}
 
-      {/* 일러스트(CG): 원본보다 크게 늘리지 않게 대사창 위에 액자로 띄우고, 남는 화면은 같은 그림을 흐리게 깔아 채움 (바뀌면 새로 그려서 등장) */}
-      {cg && (
-        <>
-          <img key={`backdrop-${cg}`} className="episode__cg-backdrop" src={cg} alt="" aria-hidden />
-          <div className="episode__cg" aria-hidden>
-            <img key={cg} className="episode__cg-img" src={cg} alt="" />
-          </div>
-        </>
-      )}
+      {/* 일러스트(CG) 뒤에 까는 흐린 같은 그림 (CG 액자는 아래 에피소드 정보 다음에 그림) */}
+      {cg && <img key={`backdrop-${cg}`} className="episode__cg-backdrop" src={cg} alt="" aria-hidden />}
 
       <div className="episode__cast" hidden={!!cg}>
         {shownSpeakers.map((s, i) => (
@@ -569,6 +568,15 @@ export default function EpisodeScene({ number, label, episode, date, background 
           <span className="g-episode__sub">{subtitle}</span>
         </Panel>
       </div>
+
+      {/* 일러스트(CG): 원본보다 크게 늘리지 않게 대사창 위에 액자로 띄우고, 남는 화면은 같은 그림을 흐리게 깔아 채움 (바뀌면 새로 그려서 등장)
+          에피소드 정보 박스보다 뒤에 그려서 CG가 겹치면 CG가 앞에 보임 */}
+      {cg && (
+        <div className="episode__cg" aria-hidden>
+          <img key={cg} className="episode__cg-img" src={cg} alt="" />
+        </div>
+      )}
+
 
       {(feedbackItems.length > 0 || risk.last) && (
         <div className="g-episode__affection">

@@ -5,7 +5,7 @@ import { loadSound, playUrl, type Playback } from './audio';
 import { isBgmName } from './bgm';
 
 // 효과음 (src/sfx). 더빙 음성과 같이 Web Audio로 재생 (audio.ts)
-// 파일 이름 앞 번호(01_ ~ 21_)로 찾으므로, 효과음 목록 번호대로 파일을 넣기만 하면 자동으로 적용됨 (없는 번호는 조용히 넘어감)
+// 파일 이름 앞 번호(01_ ~ 25_)로 찾으므로, 효과음 목록 번호대로 파일을 넣기만 하면 자동으로 적용됨 (없는 번호는 조용히 넘어감)
 const files = import.meta.glob<string>('../sfx/*.{mp3,wav}', { eager: true, query: '?url', import: 'default' });
 
 // '01' 같은 번호, 번호가 없는 파일은 이름 그대로 ('click', 'card_flip', 'gacha_ing')
@@ -27,6 +27,9 @@ const SOUNDS = {
   startHeartbeat: '05', // 처음 로딩 화면
   speech: '06', // 대사 출력
   likability: '07', // 호감도 상승 문구
+  likabilityDown: '23', // 호감도 하락 문구
+  riskUp: '24', // 위험도 상승 문구
+  riskDown: '25', // 위험도 하락 문구
   fastHeartbeat: '08', // 건강 위험·위험도 높음 (반복)
   exposed: '09', // 정체 발각
   warning: '10', // 위험 안내문구

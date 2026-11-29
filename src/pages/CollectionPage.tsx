@@ -148,7 +148,7 @@ function CgGallery({ collectedIds, onView }: { collectedIds: Set<string>; onView
         {groups.map(({ month, episode, cgs, slots }) => (
           <div key={month} className="album__group">
             <span className={cgs.length > 0 ? 'album__month' : 'album__month album__month--locked'}>
-              {month}월 · {cgs.length > 0 && episode ? episode.title : '아직 보지 않은 에피소드'}
+              {month}월 · {cgs.length > 0 && episode ? episode.title : '미확인 에피소드'}
             </span>
             <ul className="cg-grid">
               {Array.from({ length: slots }, (_, i) => (

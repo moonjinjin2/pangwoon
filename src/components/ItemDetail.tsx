@@ -47,7 +47,7 @@ export default function ItemDetail({ item, count, onUse, onClose }: Props) {
 
         <div className="item-detail__art">
           <img src={item.image} alt="" />
-          <span className="item-detail__count">보유 {count}개</span>
+          <span className="item-detail__count" aria-label={`보유 ${count}개`}>×{count}</span>
         </div>
 
         <div className="item-detail__info">

@@ -15,9 +15,9 @@ export const RARITY_META: Record<Rarity, { rate: number; color: string }> = {
   SSS: { rate: 1, color: '#ff6fae' },
 };
 
-// 뽑기 가격 (1회 25,000원 — 학사 알바만 한 달 하면 평균 7~8회). 10회 뽑기는 SR 이상 1개 확정
-export const PULL_PRICE = 25000;
-export const TEN_PULL_PRICE = 250000;
+// 뽑기 가격 (1회 10,000원 — 학사 알바만 한 달 하면 평균 7~8회). 10회 뽑기는 SR 이상 1개 확정
+export const PULL_PRICE = 10000;
+export const TEN_PULL_PRICE = 100000;
 
 export interface Item {
   // 아이템 이름을 그대로 id로 씀
@@ -147,9 +147,9 @@ export const ITEMS: Item[] = [
   item({ name: '은빛 머리핀 선물 세트', rarity: 'SSS', gift: { heroine: 'minji', affection: 10 } }),
   item({ name: '양장 노트 선물 세트', rarity: 'SSS', gift: { heroine: 'siyeong', affection: 10 } }),
   item({ name: '달빛 키링 선물 세트', rarity: 'SSS', gift: { heroine: 'emily', affection: 10 } }),
-  item({ name: '야간 잠입 준비 세트', rarity: 'SSS', stats: { disguise: 3, charm: 2, mental: 2 } }),
-  item({ name: '심야 생존 준비 세트', rarity: 'SSS', stats: { disguise: 2, mental: 3, health: 5 } }),
-  item({ name: '무도회 완벽 준비 세트', rarity: 'SSS', stats: { disguise: 2, charm: 3, health: 4 } }),
+  item({ name: '야간 잠입 준비 세트', rarity: 'SSS', stats: { disguise: 7, charm: 4, mental: 1 } }),
+  item({ name: '심야 생존 준비 세트', rarity: 'SSS', stats: { disguise: 7, mental: 8 } }),
+  item({ name: '무도회 완벽 준비 세트', rarity: 'SSS', stats: { disguise: 4, charm: 4, mental: 4 } }),
 ];
 
 const itemById = new Map(ITEMS.map((i) => [i.id, i]));

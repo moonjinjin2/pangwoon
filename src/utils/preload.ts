@@ -27,6 +27,8 @@ export const CORE_IMAGES = Object.values(
       // 스탠딩 일러스트·일러스트(CG)는 양이 많아서 앱 시작 때 받지 않고 에피소드를 시작할 때 그 에피소드 것만 불러옴
       '!../img/character/ep*/*.png',
       '!../img/cg/*.png',
+      // 아이템 상세 이미지 시안 (상세 창은 코드로 그리고 설명 문구만 옮겨 씀)
+      '!../img/items_detail/**',
     ],
     { eager: true, query: '?url', import: 'default' },
   ),

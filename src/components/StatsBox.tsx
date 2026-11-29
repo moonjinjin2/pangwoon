@@ -88,7 +88,7 @@ interface Props {
 
 export default function StatsBox({ stats }: Props) {
   return (
-    <Panel title="상태 정보" icon="sparkle">
+    <Panel title="상태 정보" icon="pulse">
       <ul className="g-stats">
         {STAT_META.map(({ key, label, icon, color }) => {
           const max = STAT_MAX[key];

@@ -27,7 +27,7 @@ import { playSound, usePlayOnce, type Sound } from '../utils/sfx';
 interface ModalProps {
   title: string;
   current: Activity;
-  // 피 뽑기를 이미 고른 같은 달 다른 주차 (0부터). 있으면 피 뽑기 잠김
+  // 채혈을 이미 고른 같은 달 다른 주차 (0부터). 있으면 채혈 잠김
   bloodLockedWeek?: number | null;
   onSelect: (activity: Activity) => void;
   onClose: () => void;

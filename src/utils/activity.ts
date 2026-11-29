@@ -51,13 +51,13 @@ export const ACTIVITIES: Record<Activity, ActivityInfo> = {
     frames: ['💼', '☕', '💰'],
     cost: 0,
     perDay: {
-      fail: { coins: 4000, health: -10 },
-      normal: { coins: 8000, health: -8 },
-      success: { coins: 12000, health: -4 },
+      fail: { coins: 5000, health: -10 },
+      normal: { coins: 10000, health: -8 },
+      success: { coins: 15000, health: -4 },
     },
   },
   blood: {
-    label: '피 뽑기',
+    label: '채혈',
     description: '돈을 많이 벌 수 있지만 체력이 크게 깎여요. 한 달에 한 주만 할 수 있어요.',
     icon: '🩸',
     color: '#d8475f',
@@ -66,12 +66,12 @@ export const ACTIVITIES: Record<Activity, ActivityInfo> = {
     cost: 0,
     perDay: {
       fail: { coins: 20000, health: -18 },
-      normal: { coins: 45000, health: -16 },
-      success: { coins: 60000, health: -10 },
+      normal: { coins: 50000, health: -16 },
+      success: { coins: 70000, health: -10 },
     },
   },
   rest: {
-    label: '침대에서 뒹굴거리기',
+    label: '휴식',
     description: '푹 쉬면서 체력을 회복해요.',
     icon: '🛏️',
     color: '#f5a98a',
@@ -95,9 +95,9 @@ export const ACTIVITIES: Record<Activity, ActivityInfo> = {
     frames: ['🕯️', '🌙', '🧘'],
     cost: 0,
     perDay: {
-      fail: { health: -9 },
-      normal: { mental: 1, health: -8 },
-      success: { mental: 2, health: -4 },
+      fail: { health: -8 },
+      normal: { mental: 2, health: -6 },
+      success: { mental: 4, health: -4 },
     },
   },
   tanning: {
@@ -110,9 +110,9 @@ export const ACTIVITIES: Record<Activity, ActivityInfo> = {
     frames: ['🧴', '✨', '🪞'],
     cost: 0,
     perDay: {
-      fail: { health: -16 },
-      normal: { charm: 1, health: -14 },
-      success: { charm: 2, health: -10 },
+      fail: { health: -12 },
+      normal: { charm: 1, health: -8 },
+      success: { charm: 4, health: -6 },
     },
   },
 };

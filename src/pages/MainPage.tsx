@@ -53,7 +53,7 @@ export default function MainPage({ gameDate, onExit, onGameOver, onProceed }: Pr
   // 진행 상황은 새로고침해도 유지되도록 저장
   const [storedPlans, setPlans] = useStoredState(PROGRESS_KEYS.plans, initialPlans);
   // 예전 저장에 지금은 없는 활동(공부·쉬기 등)이 남아 있으면 그 주는 기본 활동으로
-  // 피 뽑기는 한 달에 한 주만: 예전 저장에 여러 주가 잡혀 있으면 첫 주만 남김
+  // 채혈은 한 달에 한 주만: 예전 저장에 여러 주가 잡혀 있으면 첫 주만 남김
   const plans = storedPlans.map((plan, i) => {
     if (!(plan in ACTIVITIES)) return initialPlans[i];
     const lockedWeek = getLockedWeek(storedPlans, i, plan);
