@@ -9,9 +9,8 @@ import Panel from './ui/Panel';
 import ProgressBar from './ui/ProgressBar';
 import TalkBox from './ui/TalkBox';
 import { INITIAL_STATS, type StatKey, type Stats } from './StatsBox';
-import { HEROINES, PLAYER_NAME, READY_BACKGROUNDS, SPEAKERS, portraitImage, outfitImages, getEpisodeCgs, getReplayLines, hasRisk, type Affection, type Choice, type Episode, type EpisodeLine, type Expression, type Heroine, type Poster, type Speaker } from '../utils/episode';
+import { HEROINES, PLAYER_NAME, READY_BACKGROUNDS, SPEAKERS, portraitImage, portraitScale, outfitImages, getEpisodeCgs, getReplayLines, hasRisk, type Affection, type Choice, type Episode, type EpisodeLine, type Expression, type Heroine, type Poster, type Speaker } from '../utils/episode';
 import { RISK_LIMIT, boostAffection, rollRisk } from '../utils/storyStats';
-import { getWeekIndex } from '../utils/gameDate';
 import { voiceUrl } from '../utils/voice';
 import { warmImage } from '../utils/preload';
 import { loadSound, playUrl, type Playback } from '../utils/audio';
@@ -80,7 +79,20 @@ interface Props {
   onExposed?: () => void;
 }
 
-export default function EpisodeScene({ number, label, episode, date, background = episode.background ?? schoolImg, showPlayer = false, replay, onDone, onExit, onEndReplay, stats = INITIAL_STATS, affection: baseAffection, onExposed }: Props) {
+// 스탠딩 그림 비율 (가로 / 세로), 에피소드를 다시 열어도 바로 쓰게 모듈에 보관
+const PORTRAIT_RATIOS = new Map<string, number>();
+
+// 스탠딩 높이 (.episode__character의 height와 같아야 함)
+const PORTRAIT_HEIGHT = 'min(92vh, 120vw)';
+
+// 무대 위치(화면 너비 %)에 그림을 세우되, 넓은 그림은 화면 밖으로 잘리지 않게 안쪽으로 당김
+function portraitLeft(position: number, ratio?: number, scale = 1) {
+  if (!ratio) return `${position}%`;
+  const half = `${PORTRAIT_HEIGHT} * ${(ratio * scale) / 2}`;
+  return `clamp(calc(${half}), ${position}%, calc(100% - ${half}))`;
+}
+
+export default function EpisodeScene({ number, label, episode, background = episode.background ?? schoolImg, showPlayer = false, replay, onDone, onExit, onEndReplay, stats = INITIAL_STATS, affection: baseAffection, onExposed }: Props) {
   // 선택지를 고르면 그 답변 대사가 끼워지므로 대사 목록을 상태로 관리
   const [lines, setLines] = useState(() => (replay ? getReplayLines(episode.lines, replay) : episode.lines));
   // 고른 선택지 번호 (나온 순서대로 기록해 다시 보기에 씀)
@@ -167,7 +179,17 @@ export default function EpisodeScene({ number, label, episode, date, background 
   const upcoming = lines.slice(index).map(portraitOf).find(Boolean);
   const shownSpeakers = stage.length > 0 ? stage : upcoming ? [upcoming] : [];
   // 1명이면 가운데, 2명이면 좌우, 3명이면 좌·중·우 (화면 너비 기준 %)
+  // 여러 명이 무대에 있을 때 지금 말하는 캐릭터만 밝게, 나머지는 살짝 어둡게 (주인공 대사·내레이션이면 모두 그대로)
+  const activeSpeaker = shownSpeakers.length > 1 && line.speaker && shownSpeakers.includes(line.speaker) ? line.speaker : undefined;
   const stagePositions = [[50], [50], [30, 70], [28, 50, 72]][Math.min(shownSpeakers.length, 3)];
+  // 스탠딩 그림마다 가로세로 비율이 달라서(팔을 벌린 그림은 가로로 넓음) 불러온 뒤 비율을 기억해 둠
+  const [portraitRatios, setPortraitRatios] = useState<Record<string, number>>(() => Object.fromEntries(PORTRAIT_RATIOS));
+  const rememberRatio = (src: string, img: HTMLImageElement) => {
+    if (!img.naturalHeight || PORTRAIT_RATIOS.has(src)) return;
+    const ratio = img.naturalWidth / img.naturalHeight;
+    PORTRAIT_RATIOS.set(src, ratio);
+    setPortraitRatios((prev) => ({ ...prev, [src]: ratio }));
+  };
   // 에피소드 배경음악 (곡이 없는 에피소드는 무음)
   // 히로인과 대화하는 동안은 대사·더빙이 잘 들리게 설정의 배경음악 음량을 10으로 낮춤
   // 마지막 히로인 대사 뒤로 독백·나레이션이 TALK_END_LINES줄 이어지면 원래 음량으로 (설정이 10보다 작으면 계속 그대로)
@@ -502,13 +524,17 @@ export default function EpisodeScene({ number, label, episode, date, background 
   });
 
   const [tag, ...labelRest] = label.split(' · ');
-  const dateText = date && `${Number(date.split('-')[1])}월 ${getWeekIndex(date) + 1}주차`;
-  const subtitle = [dateText, labelRest.join(' · ')].filter(Boolean).join(' · ');
+  const subtitle = labelRest.join(' · ');
 
   const feedbackItems = feedback ? (Object.entries(feedback) as [Heroine, number][]).filter(([, v]) => v !== 0) : [];
 
   return (
-    <div className={peeking ? 'episode episode--peek' : 'episode'} onClick={advance}>
+    <div
+      className={peeking ? 'episode episode--peek' : 'episode'}
+      onClick={advance}
+      // 더블·트리플 클릭으로 단어/문단이 선택되는 것 방지
+      onMouseDown={(e) => e.detail > 1 && e.preventDefault()}
+    >
       {typeof shownBackground === 'string' ? (
         // 배경이 바뀌면 새로 그려서 페이드인
         <img key={shownBackground} className="episode__bg" src={shownBackground} alt="" aria-hidden />
@@ -520,15 +546,23 @@ export default function EpisodeScene({ number, label, episode, date, background 
       {cg && <img key={`backdrop-${cg}`} className="episode__cg-backdrop" src={cg} alt="" aria-hidden />}
 
       <div className="episode__cast" hidden={!!cg}>
-        {shownSpeakers.map((s, i) => (
-          <img
-            key={s}
-            className={`episode__character episode__character--${s}${portraitVisible ? ' episode__character--shown' : ''}`}
-            style={{ left: `${stagePositions[i]}%` }}
-            src={portraitImage(s, expressions[s], episode.outfit)}
-            alt=""
-          />
-        ))}
+        {shownSpeakers.map((s, i) => {
+          const src = portraitImage(s, expressions[s], episode.outfit);
+          const scale = portraitScale(src);
+          return (
+            <img
+              key={s}
+              className={`episode__character episode__character--${s}${portraitVisible ? ' episode__character--shown' : ''}${activeSpeaker && activeSpeaker !== s ? ' episode__character--dim' : ''}`}
+              style={{
+                left: portraitLeft(stagePositions[i], portraitRatios[src], scale),
+                ...(scale !== 1 && { height: `calc(${PORTRAIT_HEIGHT} * ${scale})` }),
+              }}
+              src={src}
+              onLoad={(e) => rememberRatio(src, e.currentTarget)}
+              alt=""
+            />
+          );
+        })}
       </div>
 
       {(line.dim || poster) && <div className="episode__dim" aria-hidden />}
@@ -565,7 +599,7 @@ export default function EpisodeScene({ number, label, episode, date, background 
       <div className="g-episode__status" onClick={(e) => e.stopPropagation()}>
         <Panel title={`EPISODE #${number}`} icon="book" extra={<span className="g-episode__tag">{tag}</span>}>
           <strong className="g-episode__title">{episode.title}</strong>
-          <span className="g-episode__sub">{subtitle}</span>
+          {subtitle && <span className="g-episode__sub">{subtitle}</span>}
         </Panel>
       </div>
 

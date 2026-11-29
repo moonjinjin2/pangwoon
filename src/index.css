@@ -1241,8 +1241,19 @@ body {
   z-index: 90;
   overflow: hidden;
   cursor: pointer;
+  -webkit-user-select: none;
   user-select: none;
+  -webkit-touch-callout: none;
   background: #120c24;
+}
+
+/* 대사를 빠르게 넘길 때 글자가 선택되지 않게 (Safari는 -webkit- 접두사 필요) */
+.episode * {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.episode ::selection {
+  background: transparent;
 }
 
 .episode__bg {
@@ -1332,7 +1343,8 @@ body {
   transition:
     left 0.35s ease-out,
     opacity 0.25s ease-out,
-    transform 0.25s ease-out;
+    transform 0.25s ease-out,
+    filter 0.25s ease-out;
   /* 대화 중에 새로 무대에 서는 캐릭터도 페이드인 */
   animation: episode-character-in 0.25s ease-out;
 }
@@ -1346,6 +1358,11 @@ body {
 .episode__character--shown {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+
+/* 여러 명이 있을 때 말하지 않는 캐릭터 */
+.episode__character--dim {
+  filter: brightness(0.55);
 }
 
 .episode__character--player {

@@ -71,6 +71,24 @@ const STANDINGS: Record<string, string> = Object.fromEntries(
   ).map(([path, url]) => [path.split('/').pop()!.replace('.png', ''), url]),
 );
 
+// 다른 그림보다 크게 보여서 줄여 그리는 스탠딩 (파일 이름: 크기 배율)
+const STANDING_SCALES: Record<string, number> = {
+  '02_23_37': 1,
+  '06_23_33': 0.9,
+  '06_23_37': 0.9,
+  '07_23_37': 0.9,
+  '08_23_33': 0.9,
+  '08_23_34': 0.9,
+};
+const STANDING_SCALE_BY_URL: Record<string, number> = Object.fromEntries(
+  Object.entries(STANDING_SCALES).flatMap(([name, scale]) => (STANDINGS[name] ? [[STANDINGS[name], scale]] : [])),
+);
+
+// 이 스탠딩 그림의 크기 배율 (보통은 1)
+export function portraitScale(url: string) {
+  return STANDING_SCALE_BY_URL[url] ?? 1;
+}
+
 const CHARACTER_NUMBERS: Record<Speaker, number> = { emily: 21, siyeong: 22, minji: 23, player: 24 };
 
 // 표정별로 찾아볼 표정 번호 (앞에서부터 이 의상에 있는 그림을 씀)
@@ -1677,7 +1695,7 @@ const EPISODES: Record<number, Episode> = {
       { speaker: 'player', text: '아… 아니. 그냥 내가 오늘 속이 좀.' },
       { speaker: 'minji', text: '그냥 술을 싫어하나? 그럴 수 있지! 나는 완전 좋아하는데~', expression: 'bigsmile', voice: 'ep2/민지/민지5' },
       { speaker: 'minji', text: '살아있는 인간 피가 들어간 포도주를 먹는 게 내 소원인데… 특히 20대 남자 피.', expression: 'smile', voice: 'ep2/민지/민지6' },
-      { speaker: 'minji', text: '완전 드라이한 맛으로 풍미가 몸속 구석구석 퍼진다던데~ 음.', expression: 'crave', voice: 'ep2/민지/민지7' },
+      { speaker: 'minji', text: '완전 드라이한 맛으로 풍미가 몸속 구석구석 퍼진다던데~ 음.', expression: 'smile', voice: 'ep2/민지/민지7' },
       { speaker: 'player', text: '(아… 진짜 도망치고 싶다. 도저히 제정신으로 대화할 수가 없네.)' },
       // 선택지 1. 민지에게 대답하기 (위험도 100에 닿으면 즉시 배드엔딩)
       {
@@ -2173,10 +2191,10 @@ const EPISODES: Record<number, Episode> = {
       { text: '민지가 에밀리의 무릎을 차 무릎을 꿇리고 다리를 잡았다.' },
       { speaker: 'minji', text: '시영아 빨리 와! 뭐해!', expression: 'bigsmile', voice: 'ep4/민지/민지12' },
       { speaker: 'siyeong', text: '어…어…네!', expression: 'surprised', voice: 'ep4/시영/시영6' },
-      { text: '시영이 에밀리의 손을 잡는다.', cg: cg('수영장 에피소드_에밀리 들어올리기_01') },
+      { text: '시영이 에밀리의 손을 잡는다.' },
       { name: '민지·시영', text: '하나, 둘, 셋!!!!', voice: ['ep4/민지/민지13', 'ep4/시영/시영7'] },
-      { text: '그냥 파도풀에 던지는 장난이었지만 에밀리는 굉장히 과장되게 멀리멀리 날아갔다. 무슨 사람을 공 던지듯이……?' },
-      { text: '에밀리는 저 멀리 떨어진 뒤 사람을 죽일 듯한 표정으로 접영을 하며 헤엄쳐 왔다.', cg: cg('수영장 에피소드_에밀리 들어올리기_02') },
+      { text: '그냥 파도풀에 던지는 장난이었지만 에밀리는 굉장히 과장되게 멀리멀리 날아갔다. 무슨 사람을 공 던지듯이……?', cg: cg('수영장 에피소드_에밀리 날리기') },
+      { text: '에밀리는 저 멀리 떨어진 뒤 사람을 죽일 듯한 표정으로 접영을 하며 헤엄쳐 왔다.', cg: cg('수영장 에피소드_에밀리 풍덩') },
       { text: '그런데 파도풀 가장자리에 닿을 때 물에 휩쓸린 비키니 끈이 풀려버렸다. 에밀리는 깜짝 놀라 수영복을 붙잡았다.', cg: cg('04_59') },
       { speaker: 'emily', text: '꺄악! 야, 너네 때문에 끈 풀렸잖아! 미친 거 아니야?!', expression: 'surprised', voice: 'ep4/에밀리/에밀리7' },
       { speaker: 'emily', text: '하, 하영! 거기 수건 좀 줘!', expression: 'special', voice: 'ep4/에밀리/에밀리8' },
