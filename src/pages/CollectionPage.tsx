@@ -18,6 +18,7 @@ import {
   getMainEpisode,
   getMainSpeaker,
   getReplayLines,
+  portraitImage,
   type Episode,
 } from '../utils/episode';
 import { PROGRESS_KEYS, loadChoices, loadEpisodeAffection, loadSeenDates, useStoredState, type Collection } from '../utils/storage';
@@ -38,13 +39,13 @@ function episodeBackground(episode: Episode) {
   return picked && READY_BACKGROUNDS.has(picked) ? picked : schoolImg;
 }
 
-// 일러스트가 없는 에피소드는 대표 배경 + 대표 캐릭터(이번 에피소드에서 호감도가 가장 많이 오른 히로인)로 대신 그림 (showIllust가 false면 아직 공개 전이라 일러스트를 가림)
-export function EpisodeArt({ episode, showIllust = true }: { episode: Episode; showIllust?: boolean }) {
-  if (showIllust && episode.illust) return <img className="ep-card__illust" src={episode.illust} alt="" />;
+// 에피소드 그림: 대표 배경 + 대표 캐릭터(이번 에피소드에서 호감도가 가장 많이 오른 히로인, 그 에피소드 의상)
+export function EpisodeArt({ episode }: { episode: Episode }) {
   return (
     <div className="ep-card__art">
       <Backdrop src={episodeBackground(episode)} />
-      <img className="ep-card__char" src={SPEAKERS[getMainSpeaker(episode, loadChoices(episode.id), loadEpisodeAffection(episode.id))].image} alt="" />
+      {/* 이 에피소드에서 입은 의상의 스탠딩 그림 */}
+      <img className="ep-card__char" src={portraitImage(getMainSpeaker(episode, loadChoices(episode.id), loadEpisodeAffection(episode.id)), undefined, episode.outfit)} alt="" />
     </div>
   );
 }
@@ -177,7 +178,6 @@ interface Props {
 export default function CollectionPage({ onClose }: Props) {
   const [stored] = useStoredState<Collection>(PROGRESS_KEYS.collection, {});
   const [selected, setSelected] = useState<number | null>(null);
-  const [viewing, setViewing] = useState<Entry | null>(null);
   const [logEpisode, setLogEpisode] = useState<Episode | null>(null);
   const [replaying, setReplaying] = useState<Episode | null>(null);
   // 위쪽 탭: 에피소드 목록 / CG 모아보기
@@ -201,13 +201,13 @@ export default function CollectionPage({ onClose }: Props) {
 
   useEffect(() => {
     // 다시 보기 중에는 ESC가 에피소드 스킵이므로, 창이 떠 있을 때는 앨범이 같이 닫히지 않게 함
-    if (replaying || viewing || logEpisode || viewingCg) return;
+    if (replaying || logEpisode || viewingCg) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, replaying, viewing, logEpisode, viewingCg]);
+  }, [onClose, replaying, logEpisode, viewingCg]);
 
   // 같은 달끼리 묶음 (최근 것부터 정렬돼 있으므로 순서대로 이어 붙이면 됨)
   const groups: { month: number; items: Entry[] }[] = [];
@@ -287,16 +287,9 @@ export default function CollectionPage({ onClose }: Props) {
             <section className="album__preview">
               {current && (
                 <div className="album__stage">
-                  {/* 일러스트가 있으면 눌러서 크게 봄 (다시 보기는 버튼으로만) */}
-                  {current.episode.illust ? (
-                    <button className="album__art" onClick={() => setViewing(current)} aria-label="일러스트 크게 보기">
-                      <EpisodeArt episode={current.episode} />
-                    </button>
-                  ) : (
-                    <div className="album__art album__art--still">
-                      <EpisodeArt episode={current.episode} />
-                    </div>
-                  )}
+                  <div className="album__art album__art--still">
+                    <EpisodeArt episode={current.episode} />
+                  </div>
                   <span className="album__badge">EPISODE #{current.number}</span>
                   <div className="album__caption">
                     <div className="album__info">
@@ -323,20 +316,7 @@ export default function CollectionPage({ onClose }: Props) {
           </div>
         )}
       </div>
-      {viewingCg && <IllustView mode="view" illust={viewingCg.cg} title={viewingCg.episode.title} onClose={() => setViewingCg(null)} />}
-      {viewing?.episode.illust && (
-        <IllustView
-          mode="view"
-          illust={viewing.episode.illust}
-          title={viewing.episode.title}
-          caption={`EPISODE #${viewing.number}`}
-          onReplay={() => {
-            setReplaying(viewing.episode);
-            setViewing(null);
-          }}
-          onClose={() => setViewing(null)}
-        />
-      )}
+      {viewingCg && <IllustView illust={viewingCg.cg} title={viewingCg.episode.title} onClose={() => setViewingCg(null)} />}
       {logEpisode && <EpisodeLog episode={logEpisode} onClose={() => setLogEpisode(null)} />}
       {replaying && <EpisodeReplay episode={replaying} onClose={() => setReplaying(null)} />}
     </>

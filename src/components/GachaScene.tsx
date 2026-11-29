@@ -109,12 +109,7 @@ export default function GachaScene({ items, onDone, againLabel, canAgain, onAgai
     return () => clearTimeout(timer);
   }, [phase]);
 
-  const skip = () => {
-    stopSpin.current();
-    setStep(phases.length - 1);
-  };
-
-  // 개봉 연출 소리, 결과가 나오기 전에 건너뛰면 서서히 줄임
+  // 개봉 연출 소리
   const stopSpin = useRef<() => void>(() => {});
   useEffect(() => {
     stopSpin.current = playGachaOpen();
@@ -137,9 +132,8 @@ export default function GachaScene({ items, onDone, againLabel, canAgain, onAgai
       e.preventDefault();
       // 상점의 Esc(닫기)까지 전달되지 않게 막음
       e.stopImmediatePropagation();
-      // 결과 화면에서 Esc는 모두 보관하고 닫기
+      // 결과 화면에서 Esc는 모두 보관하고 닫기 (연출 중에는 건너뛸 수 없음)
       if (revealed) onDone([]);
-      else skip();
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
@@ -149,7 +143,6 @@ export default function GachaScene({ items, onDone, againLabel, canAgain, onAgai
     <div
       className={`gacha-scene gacha-scene--${phase}`}
       style={{ '--glow': RARITY_META[best.rarity].color } as CSSProperties}
-      onClick={revealed ? undefined : skip}
     >
       {!revealed && (
         <>
@@ -163,7 +156,6 @@ export default function GachaScene({ items, onDone, againLabel, canAgain, onAgai
               </span>
             )}
           </div>
-          <span className="gacha-scene__skip">화면을 누르면 건너뛰기</span>
         </>
       )}
 

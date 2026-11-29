@@ -466,7 +466,9 @@ export default function EpisodeScene({ number, label, episode, date, background 
       }
       if (e.key === 'Escape') {
         e.preventDefault();
-        skip();
+        // 다시 보기에서는 ESC가 나가기
+        if (onEndReplay) onEndReplay();
+        else skip();
       } else if (choosing && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
         e.preventDefault();
         // 잠긴 선택지는 건너뛰고 다음으로
@@ -667,12 +669,22 @@ export default function EpisodeScene({ number, label, episode, date, background 
               </svg>
               로그
             </Button>
-            <Button variant="ghost" onClick={skip} disabled={choosing} title="ESC">
-              <svg viewBox="0 0 10 10" aria-hidden>
-                <path d="M0 1.5l5 3.5-5 3.5zM5 1.5l5 3.5-5 3.5z" />
-              </svg>
-              스킵
-            </Button>
+            {onEndReplay ? (
+              // 다시 보기에서는 스킵 대신 나가기 (진행에 영향이 없어 확인 없이 바로 나감)
+              <Button variant="ghost" onClick={onEndReplay} title="ESC">
+                <svg viewBox="0 0 10 10" aria-hidden>
+                  <path d="M2 2l6 6M8 2l-6 6" stroke="currentColor" strokeWidth="1.6" fill="none" />
+                </svg>
+                나가기
+              </Button>
+            ) : (
+              <Button variant="ghost" onClick={skip} disabled={choosing} title="ESC">
+                <svg viewBox="0 0 10 10" aria-hidden>
+                  <path d="M0 1.5l5 3.5-5 3.5zM5 1.5l5 3.5-5 3.5z" />
+                </svg>
+                스킵
+              </Button>
+            )}
           </div>
         }
       >
@@ -695,7 +707,6 @@ export default function EpisodeScene({ number, label, episode, date, background 
           textSpeed={textSpeed}
           onChangeTextSpeed={setTextSpeed}
           onExit={onExit}
-          onEndReplay={onEndReplay}
           onClose={() => setSettingsOpen(false)}
         />
       )}
