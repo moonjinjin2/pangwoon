@@ -1,5 +1,5 @@
 // 기획서 4·5: 스탯이 스토리에 주는 효과와 에피소드 위험도
-// 위장도 1당 위험 상승량 0.8% 감소 · 매력 1당 스토리 호감도 1% 증가 · 정신력 1당 흥분 위험 회피 확률 0.7% 증가
+// 위장도 1당 위험 상승량 0.8% 감소 · 매력 1당 스토리 호감도 1% 증가 · 정신력 1당 흥분 위험 회피 확률 1.1% 증가 (최대 90%)
 
 // 에피소드 위험도가 여기에 닿으면 즉시 정체가 들킴 (에피소드마다 0부터 다시 쌓임)
 export const RISK_LIMIT = 100;
@@ -18,7 +18,8 @@ export interface Risk {
 
 const DISGUISE_RISK_CUT = 0.008;
 const CHARM_AFFECTION_BONUS = 0.01;
-const MENTAL_AVOID_RATE = 0.007;
+const MENTAL_AVOID_RATE = 0.011;
+const MENTAL_AVOID_MAX = 0.9;
 
 // step 단위로 반올림 (중간값은 큰 쪽으로, 소수 오차는 무시)
 const roundTo = (value: number, step: number) => Math.round(value / step + 1e-9) * step;
@@ -29,17 +30,19 @@ export function getRiskAmount(base: number, disguise: number) {
   return roundTo(base * (1 - DISGUISE_RISK_CUT * disguise), 10);
 }
 
-// 정신력으로 흥분 위험을 피할 확률 (정신력 50이면 35%, 100이면 70%)
+// 정신력으로 흥분 위험을 피할 확률 (정신력 0이면 0%, 30이면 33%, 50이면 55%, 82 이상이면 90%)
 export function getAvoidChance(kind: RiskKind, mental: number) {
-  return kind === 'excite' ? MENTAL_AVOID_RATE * mental : 0;
+  return kind === 'excite' ? Math.min(MENTAL_AVOID_MAX, MENTAL_AVOID_RATE * mental) : 0;
 }
 
 // 이번 위험의 결과: 피했으면 0, 아니면 위장도를 반영한 상승량 (내려가는 건 그대로)
+// reduced: 위장도 덕분에 원래 상승량보다 적게 오름 (정신력으로 피했으면 false)
 export function rollRisk({ amount, kind }: Risk, disguise: number, mental: number) {
-  if (kind === 'reveal') return { avoided: false, amount: RISK_LIMIT };
-  if (amount < 0) return { avoided: false, amount };
-  const avoided = Math.random() < getAvoidChance(kind, mental);
-  return { avoided, amount: avoided ? 0 : getRiskAmount(amount, disguise) };
+  if (kind === 'reveal') return { avoided: false, reduced: false, amount: RISK_LIMIT };
+  if (amount < 0) return { avoided: false, reduced: false, amount };
+  if (Math.random() < getAvoidChance(kind, mental)) return { avoided: true, reduced: false, amount: 0 };
+  const reduced = getRiskAmount(amount, disguise);
+  return { avoided: false, reduced: reduced < amount, amount: reduced };
 }
 
 // 매력을 반영한 스토리 호감도, 가까운 5 단위로 반올림 (오르는 쪽에만 적용, 내려가는 건 그대로)

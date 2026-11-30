@@ -208,6 +208,8 @@ export interface EpisodeLine {
   // 있으면 이 대사부터 여러 캐릭터를 같이 세움 (왼쪽부터, 최대 3명. 예: ['emily', 'minji'])
   // 그중 누가 말하는 동안 유지되고, 무대에 없는 캐릭터가 말하면 다시 그 캐릭터 1명만 섬
   stage?: Speaker[];
+  // 있으면 이 대사 동안 히로인 이미지를 검은 실루엣으로 보여줌 (예: 뒤돌아보기 전이라 아직 모습이 안 보임)
+  silhouette?: boolean;
   // 대사창 대신 화면 효과로 보여줌 ('system-error': 대사마다 붉은 오류 창을 새로 띄움)
   effect?: 'system-error';
   // 있으면 이 대사 동안 배경을 어둡게 함 (poster가 있으면 자동으로 어두워짐)
@@ -335,7 +337,7 @@ const MINJI_ROUTE = withBadEnding(
         },
         {
           text: '그럼 오늘은 네가 날 이끌어 줘.',
-          affection: { minji: 5 },
+          affection: { minji: 10 },
           reply: [
             { speaker: 'minji', text: '오? 그럼 오늘 내가 가자는 데 다 가는 거다?', expression: 'bigsmile', voice: 'ep7/민지/민지17' },
             { text: '민지는 잡고 있던 내 팔을 놓는 대신 손을 꼭 잡았다. 차가운 손과 달리 내 손은 점점 뜨거워졌다.', risk: { amount: 20, kind: 'excite' } },
@@ -405,7 +407,7 @@ const MINJI_ROUTE = withBadEnding(
         },
         {
           text: '“이 정도는 괜찮아.” 하고 인형부터 민지에게 보여 준다.',
-          affection: { minji: 5 },
+          affection: { minji: 10 },
           reply: [
             { text: '나는 상처를 가리지 않은 채 인형을 들어 보였다. 그 사이 손끝에서 난 피 냄새가 민지 쪽으로 퍼졌다.', risk: { amount: 70, kind: 'bleed' } },
             { speaker: 'minji', text: '…응? 하영아, 너 손 다쳤어?', expression: 'surprised', voice: 'ep7/민지/민지32' },
@@ -454,7 +456,7 @@ const MINJI_ROUTE = withBadEnding(
       choices: [
         {
           text: '처음엔 무서웠어. 그래도 지금은 너를 믿고 싶어.',
-          affection: { minji: 10 },
+          affection: { minji: 15 },
           reply: [
             { speaker: 'minji', text: '…그래. 안 무서웠다면 그게 더 이상한 거겠지.', expression: 'sad', voice: 'ep7/민지/민지44' },
             { speaker: 'minji', text: '근데 지금은 믿어 보고 싶다고? 너, 그 말 책임질 수 있어?', expression: 'smile', voice: 'ep7/민지/민지45' },
@@ -462,7 +464,7 @@ const MINJI_ROUTE = withBadEnding(
         },
         {
           text: '응. 네가 날 잡아먹을까 봐 무서웠어.',
-          affection: { minji: 5 },
+          affection: { minji: 10 },
           reply: [
             { speaker: 'minji', text: '하…… 그렇게 대놓고 들으니까 좀 상처긴 하네.', expression: 'sad', voice: 'ep7/민지/민지46' },
             { speaker: 'minji', text: '…뭐, 내가 네 앞에서 했던 말들을 생각하면 그럴 수 있지.', voice: 'ep7/민지/민지47' },
@@ -565,7 +567,7 @@ const EMILY_ROUTE = withBadEnding(
       choices: [
         {
           text: '여기 예쁘다. 불러 줘서 고마워.',
-          affection: { emily: 5 },
+          affection: { emily: 10 },
           reply: [
             { speaker: 'emily', text: '내가 고른 곳이니까 당연히 아름답지.', expression: 'smile', voice: 'ep7/에밀리/에밀리18' },
             { text: '에밀리는 꽃 쪽으로 고개를 돌렸지만, 입가에 작은 미소가 걸려 있었다.' },
@@ -573,7 +575,7 @@ const EMILY_ROUTE = withBadEnding(
         },
         {
           text: '꽃보다 네가 더 눈에 들어오는데.',
-          affection: { emily: 10 },
+          affection: { emily: 15 },
           reply: [
             { speaker: 'emily', text: '……뭐?', expression: 'surprised', voice: 'ep7/에밀리/에밀리19' },
             { text: '에밀리가 갑자기 나를 돌아봤다. 얼굴이 더 가까워지자 심장이 빨리 뛰었다.', risk: { amount: 20, kind: 'excite' } },
@@ -662,7 +664,7 @@ const EMILY_ROUTE = withBadEnding(
       choices: [
         {
           text: '너와 보낸 시간까지 거짓말이었던 건 아니야.',
-          affection: { emily: 10 },
+          affection: { emily: 15 },
           reply: [
             { speaker: 'emily', text: '……참 곤란하게 만드는구나.', expression: 'sad', voice: 'ep7/에밀리/에밀리36' },
             { speaker: 'emily', text: '너를 탓하고 싶다가도, 함께했던 시간이 떠올라 쉽게 그러지도 못하겠어.', expression: 'sad', voice: 'ep7/에밀리/에밀리37' },
@@ -670,7 +672,7 @@ const EMILY_ROUTE = withBadEnding(
         },
         {
           text: '널 속여서 미안해. 화가 나는 것도 이해해.',
-          affection: { emily: 5 },
+          affection: { emily: 10 },
           reply: [
             { speaker: 'emily', text: '화가 나지 않는다면 거짓말이겠지.', expression: 'sad', voice: 'ep7/에밀리/에밀리38' },
             { speaker: 'emily', text: '하지만 네가 왜 말하지 못했는지는 어느 정도 이해해.', voice: 'ep7/에밀리/에밀리39' },
@@ -769,7 +771,7 @@ const SIYEONG_ROUTE = withBadEnding(
       choices: [
         {
           text: '시영아, 나를 봐. 천천히 떨어져 줘.',
-          affection: { siyeong: 5 },
+          affection: { siyeong: 10 },
           reply: [
             { text: '나는 숨을 천천히 내쉬며 시영이의 어깨를 붙잡았다.' },
             { speaker: 'siyeong', text: '응… 놓아야 하는데…', expression: 'crave', voice: 'ep7/시영/시영20' },
@@ -777,7 +779,7 @@ const SIYEONG_ROUTE = withBadEnding(
         },
         {
           text: '괜찮아. 네가 날 해치지 않을 거라고 믿어.',
-          affection: { siyeong: 10 },
+          affection: { siyeong: 15 },
           reply: [
             { text: '나는 시영이를 다독이려고 안고 있던 팔에 힘을 줬다. 가까이 닿아 있는 동안 불안해진 몸에서 피가 더 빠르게 돌았다.', risk: { amount: 20, kind: 'excite' } },
           ],
@@ -975,7 +977,7 @@ const MINJI_ROUTE_12 = withBadEnding(
       choices: [
         {
           text: '잠시 숨을 고르고 민지에게 대답한다.',
-          affection: { minji: 5 },
+          affection: { minji: 10 },
           reply: [
             { speaker: 'player', text: '나도 네가 좋아. 갑자기 네가 그렇게 말하니까 좀 놀랐어.', risk: { amount: -10, kind: 'calm' } },
             { speaker: 'minji', text: '놀랐다고 그렇게 오래 쳐다봐? 나도 창피하거든…', expression: 'smile', voice: 'ep8/민지/민지41' },
@@ -983,7 +985,7 @@ const MINJI_ROUTE_12 = withBadEnding(
         },
         {
           text: '민지의 손을 꼭 잡으며 마음을 전한다.',
-          affection: { minji: 10 },
+          affection: { minji: 15 },
           reply: [
             { speaker: 'player', text: '나도 네가 좋아. 네가 내 옆에 있어 줬으면 좋겠어.', risk: { amount: 20, kind: 'excite' } },
             { speaker: 'minji', text: '…야. 그렇게 갑자기 손 잡으면 놀라잖아…이거 꿈 아니지..?', expression: 'surprised_soft', voice: 'ep8/민지/민지42' },
@@ -1041,7 +1043,7 @@ const MINJI_ROUTE_12 = withBadEnding(
       choices: [
         {
           text: '민지를 바라보며 천천히 대답한다.',
-          affection: { minji: 5 },
+          affection: { minji: 10 },
           reply: [
             { speaker: 'player', text: '응. 앞으로는 네 남자친구 할게.', risk: { amount: -10, kind: 'calm' } },
             { speaker: 'minji', text: '좋아! 그럼 이제 다른 애들한테도 그렇게 웃고 다니지 마. ㅎ', expression: 'smile', voice: 'ep8/민지/민지60' },
@@ -1049,7 +1051,7 @@ const MINJI_ROUTE_12 = withBadEnding(
         },
         {
           text: '민지를 안으며 대답한다.',
-          affection: { minji: 10 },
+          affection: { minji: 15 },
           reply: [
             { speaker: 'player', text: '응. 나도 네 남자친구 하고 싶어.', risk: { amount: 30, kind: 'excite' } },
             { speaker: 'minji', text: '…그렇게 안고 말하면 나 진짜 평생 안 놓아준다?', expression: 'smile', voice: 'ep8/민지/민지61' },
@@ -1167,7 +1169,7 @@ const EMILY_ROUTE_12 = withBadEnding(
       choices: [
         {
           text: '“기다려 줘서 고마워. 네 이야기를 끝까지 듣고 싶어.”',
-          affection: { emily: 5 },
+          affection: { emily: 10 },
           reply: [
             { speaker: 'emily', text: '내가 하려던 말이 아직 남았다는 걸 어떻게 알았니?', expression: 'surprised_soft', voice: 'ep8/에밀리/에밀리33', risk: { amount: -10, kind: 'calm' } },
             { speaker: 'player', text: '네 표정을 보면 알 것 같아서.' },
@@ -1175,7 +1177,7 @@ const EMILY_ROUTE_12 = withBadEnding(
         },
         {
           text: '“네가 어떻게 생각했는지 계속 궁금했어.”',
-          affection: { emily: 10 },
+          affection: { emily: 15 },
           reply: [
             { speaker: 'emily', text: '…나만 그런 게 아니었구나.', expression: 'special', voice: 'ep8/에밀리/에밀리34' },
             { text: '에밀리가 한 걸음 가까이 왔다. 내 마음을 들킨 것 같아 피가 조금 더 빠르게 돌았다.', risk: { amount: 10, kind: 'excite' } },
@@ -1217,12 +1219,12 @@ const EMILY_ROUTE_12 = withBadEnding(
       choices: [
         {
           text: '“나도 네가 좋아. 네가 원하는 곳을 함께 찾아가자.”',
-          affection: { emily: 5 },
+          affection: { emily: 10 },
           reply: [{ speaker: 'emily', text: '…정말 나와 함께 가 주겠다는 거니?', expression: 'special', voice: 'ep8/에밀리/에밀리49' }],
         },
         {
           text: '“나도 너를 원해. 조금 더 가까이 가도 될까?”',
-          affection: { emily: 10 },
+          affection: { emily: 15 },
           reply: [
             { speaker: 'emily', text: '응. 나도 네 곁에 있고 싶어.', expression: 'smile', voice: 'ep8/에밀리/에밀리50' },
             { text: '에밀리가 내게 한 걸음 더 다가왔다. 그 얼굴을 가까이서 바라보자 내 몸에서 피가 더 빠르게 돌았다.', risk: { amount: 40, kind: 'excite' } },
@@ -1306,7 +1308,7 @@ const SIYEONG_ROUTE_12 = withBadEnding(
       choices: [
         {
           text: '“여기서 천천히 이야기하자.”',
-          affection: { siyeong: 5 },
+          affection: { siyeong: 10 },
           reply: [
             { text: '나는 제자리에 서서 천천히 숨을 골랐다. 시영이도 나를 따라 작게 숨을 내쉬었다.', risk: { amount: -10, kind: 'calm' } },
             { speaker: 'siyeong', text: '응. 기다려 줘서 고마워.', expression: 'smile', voice: 'ep8/시영/시영5' },
@@ -1314,7 +1316,7 @@ const SIYEONG_ROUTE_12 = withBadEnding(
         },
         {
           text: '“조금 가까이 가도 괜찮아?”',
-          affection: { siyeong: 10 },
+          affection: { siyeong: 15 },
           reply: [
             { speaker: 'siyeong', text: '응… 너만 괜찮다면 한 걸음 정도…', voice: 'ep8/시영/시영6' },
             { text: '시영이가 고개를 끄덕였다. 내가 한 걸음 다가가자 반가움과 두려움이 함께 밀려와 피가 더 빨리 돌았다.', risk: { amount: 20, kind: 'excite' } },
@@ -1396,12 +1398,12 @@ const SIYEONG_ROUTE_12 = withBadEnding(
       choices: [
         {
           text: '“좋아. 그런데 우리 조금만 더 이야기하다가 잡자.”',
-          affection: { siyeong: 5 },
+          affection: { siyeong: 10 },
           reply: [{ speaker: 'siyeong', text: '응…… 나도 그러고 싶어. 조금만 더 이야기하다가…….', expression: 'smile', voice: 'ep8/시영/시영40' }],
         },
         {
           text: '“응. 잠깐 손잡자.”',
-          affection: { siyeong: 10 },
+          affection: { siyeong: 15 },
           reply: [
             { text: '나는 천천히 손을 내밀었다. 시영이는 내 손을 잡았지만 곧 손끝에 힘을 풀었다.', risk: { amount: 40, kind: 'excite' } },
             { speaker: 'siyeong', text: '하영아… 미안해. 지금… 조금 위험한 거 같아…', expression: 'sad', voice: 'ep8/시영/시영41' },
@@ -1509,7 +1511,7 @@ const EPISODES: Record<number, Episode> = {
       { speaker: 'minji', text: '교수님, 그럼 인간들이랑 매일 붙어 있어야 하는 거예요?', expression: 'smile', voice: 'ep1/민지/민지1' },
       { name: '교수', text: '직업에 따라 다르겠지만, 그럴 수도 있겠죠.' },
       { speaker: 'minji', text: '와…… 맨날 보고 있으면 그냥 한 번쯤 먹고 싶어질 것 같은데.', expression: 'bigsmile', voice: 'ep1/민지/민지2' },
-      { text: '말을 마친 앞줄 여자애가 옆을 돌아보며 웃었다. 입술 사이로 보인 송곳니가 조금씩 길어졌다.', cg: cg('01_43') },
+      { text: '말을 마친 앞줄 여자애가 옆을 돌아보며 웃었다. 입술 사이로 보인 송곳니가 조금씩 길어졌다.', risk: { amount: 20, kind: 'excite' }, cg: cg('01_43') },
       { name: '교수', text: '그 욕구를 들키지 않는 법을 배우는 겁니다. 눈앞의 인간에게 정신이 팔려서 정체가 드러나면, 다른 인간들과 섞여 사는 건 어려워지니까요.', hidePortrait: true, cg: null },
 
       // 네 사람이 한 조
@@ -1526,21 +1528,21 @@ const EPISODES: Record<number, Episode> = {
       { text: '마지막으로 검은 머리의 여자애가 책을 안고 조용히 걸어왔다. 내 맞은편에 앉더니 작게 고개를 숙였다.', cg: cg('01_46') },
       { speaker: 'siyeong', text: '서, 서시영이에요…… 잘 부탁해요.', stage: ['siyeong'], voice: 'ep1/시영/시영1', cg: null },
       { speaker: 'player', text: '아, 응. 나는 박하영이야.' },
-      { speaker: 'emily', text: '소개는 다 끝났지? 그럼 일단 읽어 보자. 수업이 끝나기 전까지 제출해야 할 테니까.', stage: ['emily'], voice: 'ep1/에밀리/에밀리3' },
+      { speaker: 'emily', text: '소개는 다 끝난거니? 그럼 일단 읽어 보자. 수업이 끝나기 전까지 제출해야 하니깐.', stage: ['emily'], voice: 'ep1/에밀리/에밀리3' },
       { text: '교수가 우리 조의 책상에 상황이 적힌 종이와 빈 답안지를 내려놓았다.' },
       { name: '과제', text: '[상황: 인간 세상의 카페에서 마감 근무를 하고 있다. 함께 일하던 인간 동료가 식기를 정리하다 컵을 깨뜨려 손을 베었고, 매장 안에는 아직 나가기 전인 손님들이 남아 있다.]' },
       { name: '과제', text: '[뱀파이어의 정체를 들키지 않고 상황을 수습하는 방법을 순서대로 적으시오.]' },
       { speaker: 'minji', text: '인간이 다쳤으면 피가 나겠네.', expression: 'smile', voice: 'ep1/민지/민지5' },
       { speaker: 'siyeong', text: '손님도 있으니까…… 바로 다가가면 안 되겠죠?', voice: 'ep1/시영/시영2' },
       { speaker: 'minji', text: '손님부터 내보내면 되잖아. 그다음에 둘이 남으면…….', expression: 'smile', voice: 'ep1/민지/민지6' },
-      { speaker: 'emily', text: '손님을 내보낸 뒤 동료까지 사라지면 당연히 범인은 너겠지. 생각 좀 해.', expression: 'scorn', voice: 'ep1/에밀리/에밀리4' },
+      { speaker: 'emily', text: '손님을 내보낸 뒤 동료까지 사라지면 당연히 범인은 너겠지. 머리는 폼으로 있니?', expression: 'scorn', voice: 'ep1/에밀리/에밀리4' },
       { speaker: 'minji', text: '왜 지랄이야? 장난친 거지!', expression: 'angry', voice: 'ep1/민지/민지7', cg: cg('01_47') },
-      { speaker: 'emily', text: '네 표정만 봐도 뭘 할지 알겠으니까 그러지.', expression: 'scorn', voice: 'ep1/에밀리/에밀리5' },
+      { speaker: 'emily', text: '네 표정만 봐도 너가 뭘 할지 눈에 보여.', expression: 'scorn', voice: 'ep1/에밀리/에밀리5' },
       { speaker: 'player', text: '일단은…… 다친 사람이 얼마나 다쳤는지 확인해야 하지 않을까?', cg: null, stage: [] },
       { speaker: 'player', text: '많이 다쳤으면 도움을 불러야 할 수도 있으니까.' },
-      { speaker: 'siyeong', text: '아…… 그렇겠네요. 도움을 부를 곳도 적어야겠다.', voice: 'ep1/시영/시영3' },
+      { speaker: 'siyeong', text: '아…… 그렇네요. 도움을 부를 곳도 적어야겠네요.', voice: 'ep1/시영/시영3' },
       { text: '시영이는 답안지 위에 연필을 올렸다. 잠시 망설이다가 나를 봤다.' },
-      { speaker: 'siyeong', text: '인간 세상에서는…… 어디에 연락해야 하지?', voice: 'ep1/시영/시영4' },
+      { speaker: 'siyeong', text: '인간 세상에서는…… 어디에… 연락해야 하는거지…?', voice: 'ep1/시영/시영4' },
       { speaker: 'player', text: '응급 상황이면 119에…… 아.' },
       { speaker: 'minji', text: '119? 그게 뭔데?', expression: 'surprised_soft', voice: 'ep1/민지/민지8' },
       { speaker: 'player', text: '그게…….' },
@@ -1550,7 +1552,7 @@ const EPISODES: Record<number, Episode> = {
       {
         name: '교수',
         text: '박하영 학생은 그 번호를 어디서 알았죠?',
-        risk: { amount: 10, kind: 'excite' },
+        risk: { amount: 30, kind: 'excite' },
         choices: [
           {
             text: '인간 사회에 관한 자료를 찾아보다가 봤어요.',
@@ -1579,10 +1581,10 @@ const EPISODES: Record<number, Episode> = {
           },
         ],
       },
-      { speaker: 'minji', text: '너 그런 것도 미리 찾아봤어? 생각보다 뭘 많이 아네?', expression: 'smile', stage: ['minji', 'siyeong', 'emily'], voice: 'ep1/민지/민지9' },
+      { speaker: 'minji', text: '너 그런 것도 미리 찾아본거야? 생각보다 뭘 좀 많이 아네?', expression: 'smile', stage: ['minji', 'siyeong', 'emily'], voice: 'ep1/민지/민지9' },
       { speaker: 'player', text: '아…… 그냥 조금.' },
-      { speaker: 'emily', text: '적어도 아무 생각 없이 말하는 것보다는 확실히 낫군.', expression: 'scorn', voice: 'ep1/에밀리/에밀리6' },
-      { speaker: 'minji', text: '너 지금 나한테 하는 말이지?', expression: 'angry', voice: 'ep1/민지/민지10' },
+      { speaker: 'emily', text: '적어도 아무 생각 없이 말하는 것보다는 확실히 났네.', expression: 'scorn', voice: 'ep1/에밀리/에밀리6' },
+      { speaker: 'minji', text: '뭐? 너 지금 나한테 하는 말이지?', expression: 'angry', voice: 'ep1/민지/민지10' },
       { speaker: 'emily', text: '글쎄. 찔린다면 네 얘기겠지. ㅎ', expression: 'scorn', voice: 'ep1/에밀리/에밀리7' },
       { text: '나는 얼른 답안지를 가리켰다.' },
       { speaker: 'player', text: '그래서…… 이제 뭘 먼저 적을까?' },
@@ -1590,8 +1592,8 @@ const EPISODES: Record<number, Episode> = {
       // 조별 답안
       { speaker: 'siyeong', text: '다친 사람을 도우면서…… 다른 손님들에게 이상하게 보이지 않아야 해요.', voice: 'ep1/시영/시영5' },
       { speaker: 'minji', text: '손님들 있으면 귀찮으니까, 난 일단 가게 앞부터 정리할래.', expression: 'smile', voice: 'ep1/민지/민지11' },
-      { speaker: 'emily', text: '가게를 네 마음대로 비울 수 있을 것 같니? 점장에게 연락해서 상황을 알리는 게 먼저겠지.', expression: 'scorn', voice: 'ep1/에밀리/에밀리8' },
-      { speaker: 'siyeong', text: '구급상자는…… 어디에 있는지 알아 둬야 할 것 같아요.', voice: 'ep1/시영/시영6' },
+      { speaker: 'emily', text: '가게를 네 마음대로 비울 수 있을 것 같니? 점장한테 연락해서 상황을 알리는 게 먼저지.', expression: 'scorn', voice: 'ep1/에밀리/에밀리8' },
+      { speaker: 'siyeong', text: '구급상자는…… 중요하니깐… 어디에 있는지 알아 둬야 할 것 같아요.', voice: 'ep1/시영/시영6' },
       { text: '시영이가 연필을 든 채 나를 바라봤다.' },
       // 선택지 2. 어떤 의견부터 적을까
       {
@@ -1601,29 +1603,29 @@ const EPISODES: Record<number, Episode> = {
         choices: [
           {
             text: '에밀리 말대로 점장에게 연락하는 것부터 적자.',
-            affection: { emily: 5 },
+            affection: { emily: 10 },
             reply: [
               { speaker: 'emily', text: '그래. 혼자 처리할 수 없을 때는 책임자부터 불러야지.', voice: 'ep1/에밀리/에밀리9' },
-              { speaker: 'minji', text: '아, 네 말 맞다고 하니까 표정 풀리는 거 봐.', expression: 'smile', voice: 'ep1/민지/민지12' },
+              { speaker: 'minji', text: 'ㅎ, 지 말 맞다고 하니까 표정 풀리는 거 봐.', expression: 'smile', voice: 'ep1/민지/민지12' },
               { speaker: 'emily', text: '시끄러워. 나머지 의견도 이어서 적으면 되잖아?', expression: 'angry', voice: 'ep1/에밀리/에밀리10' },
             ],
           },
           {
             text: '민지 말대로 다른 손님들이 다치지 않게 입구부터 정리하자.',
-            affection: { minji: 5 },
+            affection: { minji: 10 },
             reply: [
               { speaker: 'minji', text: '그렇지. 사람들 계속 들어오면 더 정신없잖아.', expression: 'bigsmile', voice: 'ep1/민지/민지13' },
-              { speaker: 'emily', text: '입구만 막고 끝낼 생각은 아니겠지?', expression: 'scorn', voice: 'ep1/에밀리/에밀리11' },
+              { speaker: 'emily', text: '입구만 막고 끝낼 생각은 설마… 아니겠지?', expression: 'scorn', voice: 'ep1/에밀리/에밀리11' },
               { speaker: 'minji', text: '알아서 다음 것도 적을 거거든? 좀 기다려 봐.', expression: 'angry', voice: 'ep1/민지/민지14' },
             ],
           },
           {
             text: '시영이 말대로 구급상자를 가져와서 옆에 두자.',
-            affection: { siyeong: 5 },
+            affection: { siyeong: 10 },
             reply: [
               { speaker: 'siyeong', text: '내 의견…… 괜찮았어?', expression: 'shy_smile', voice: 'ep1/시영/시영11' },
               { speaker: 'player', text: '응. 바로 필요한 물건이 어디 있는지 알아야 하니까.' },
-              { speaker: 'siyeong', text: '알겠어. 그럼 내가 적을게.', expression: 'smile', voice: 'ep1/시영/시영9' },
+              { speaker: 'siyeong', text: '알겠어. 그럼 내가 적을게.', expression: 'smile', voice: 'ep1/시영/시영8' },
             ],
           },
           {
@@ -1632,14 +1634,14 @@ const EPISODES: Record<number, Episode> = {
             stats: { mental: -3 },
             reply: [
               { speaker: 'minji', text: '야, 네가 뭔데 남의 말을 그렇게 잘라?', expression: 'angry', risk: { amount: 40, kind: 'excite' }, voice: 'ep1/민지/민지15' },
-              { speaker: 'emily', text: '의견을 내 달라고 해 놓고 모욕할 생각이었니?', expression: 'angry', voice: 'ep1/에밀리/에밀리12' },
+              { speaker: 'emily', text: '의견을 말하라고 해놓고 모욕할 생각이었니?', expression: 'angry', voice: 'ep1/에밀리/에밀리12' },
               { speaker: 'player', text: '미안해. 너무 예민하게 말했어. 너희 의견도 같이 적자.' },
-              { speaker: 'siyeong', text: '……응. 그럼 다시 이야기해 보자.', expression: 'sad' },
+              { speaker: 'siyeong', text: '……응. 그럼 다시 이야기해 보자.', expression: 'sad', voice: 'ep1/시영/시영13' },
             ],
           },
         ],
       },
-      { text: '네 사람은 손님이 다치지 않도록 주변을 정리하고, 점장에게 알리고, 필요한 구급 물품을 준비한다는 순서로 답안을 완성했다.', stage: ['minji', 'siyeong', 'emily'] },
+      { text: '네 사람은 손님이 다치지 않도록 주변을 정리하고, 점장에게 알리고, 필요한 구급 물품을 준비한다는 순서로 답안을 완성했다.', stage: ['minji', 'emily'] },
       { speaker: 'minji', text: '됐다. 이 정도면 되는 거 아니야?', expression: 'smile', voice: 'ep1/민지/민지16' },
       { speaker: 'emily', text: '아직 하나 빠졌어. 네가 피 냄새 맡고 달려드는 걸 어떻게 막을 건지.', expression: 'scorn', voice: 'ep1/에밀리/에밀리13' },
       { speaker: 'minji', text: '아, 진짜. 너는 피 냄새 나면 아무렇지도 않나 보지?', expression: 'angry', voice: 'ep1/민지/민지17' },
@@ -1647,13 +1649,13 @@ const EPISODES: Record<number, Episode> = {
       { text: '교수가 두 사람의 목소리를 듣고 우리 조에 다가왔다.' },
       { name: '교수', text: '좋은 지적이 나왔군요. 상황은 정리했지만, 다친 인간 곁에는 여전히 여러분이 있습니다.' },
       { name: '교수', text: '상처에서 나는 냄새를 맡고 본능이 올라온다면 어떻게 해야 하죠?' },
-      { speaker: 'minji', text: '잠깐 자리를 비우면 되지 않아요? 계속 쳐다보고 있으면 더 먹고 싶을 것 같은데.', expression: 'smile', voice: 'ep1/민지/민지18' },
+      { speaker: 'minji', text: '잠깐 자리를 비우면 되지 않아요? 계속 쳐다보고 있으면 더 땡길 거 같은데.', expression: 'smile', voice: 'ep1/민지/민지18', stage: ['minji'] },
       { name: '교수', text: '그렇습니다. 다른 사람에게 상황을 맡기고 냄새에서 벗어나는 것도 방법이에요. 다만 이유 없이 달아나거나 노골적으로 피를 탐내면 인간들도 이상하게 여기겠죠.' },
-      { speaker: 'siyeong', text: '냄새가…… 그렇게 강하게 나나요?', expression: 'surprised_soft', voice: 'ep1/시영/시영10' },
+      { speaker: 'siyeong', text: '냄새가…… 그렇게 강하게 나나요?', expression: 'surprised_soft', voice: 'ep1/시영/시영10', stage: ['siyeong'] },
       { name: '교수', text: '살아 있는 인간의 따뜻한 피는 보관된 피와 다릅니다. 특히 이성의 피 냄새에 강하게 끌려 흥분하거나 본능을 억누르기 어려워지는 경우도 있죠.' },
       { name: '교수', text: '피를 흘리지 않더라도 긴장하거나 흥분해서 피가 빠르게 돌면, 평소보다 체취가 짙어질 수 있습니다. 상처가 나면 냄새는 훨씬 직접적으로 퍼지고요.' },
       { name: '교수', text: '평소의 체취만으로 상대가 인간인지 바로 알 수 있는 건 아닙니다. 하지만 냄새가 짙어지거나 피가 직접 드러난다면 이야기가 달라지죠.' },
-      { speaker: 'minji', text: '와…… 그럼 실제로 맡으면 진짜 못 참을 수도 있겠네.', expression: 'surprised_soft', voice: 'ep1/민지/민지19' },
+      { speaker: 'minji', text: '와…… 그럼 실제로 맡으면 진짜 못 참을 수도 있겠네.', expression: 'surprised_soft', voice: 'ep1/민지/민지19', stage: ['minji'] },
       { name: '교수', text: '그래서 배우는 겁니다. 눈앞의 인간에게 이끌리더라도 자신의 정체를 감출 수 있어야 인간 사회에 남을 수 있으니까요.' },
       { name: '교수', text: '그럼 오늘 수업은 여기까지 하겠습니다. 답안지를 제출하고 가세요.' },
       { speaker: 'minji', text: '드디어 끝났다! 하영아, 같이 가자.', expression: 'bigsmile', voice: 'ep1/민지/민지20' },
@@ -1704,7 +1706,7 @@ const EPISODES: Record<number, Episode> = {
         choices: [
           {
             text: '응, 나도야… 한 번 먹어보고 싶네.',
-            affection: { minji: 10 },
+            affection: { minji: 15 },
             reply: [
               { speaker: 'minji', text: '그래? 너 뭘 좀 아는 애구나?! 다음에 같이 먹어보자!', expression: 'bigsmile', voice: 'ep2/민지/민지8' },
               { speaker: 'player', text: '(같이는 무슨… 내가 그 포도주가 될 것 같은데.)' },
@@ -1712,7 +1714,7 @@ const EPISODES: Record<number, Episode> = {
           },
           {
             text: '나는 아직 잘 모르겠어.',
-            affection: { minji: 5 },
+            affection: { minji: 10 },
             reply: [{ speaker: 'minji', text: '하긴, 아직 안 먹어봤으면 모르지. 나중에 같이 도전해 보자.', expression: 'smile', voice: 'ep2/민지/민지9' }],
           },
           {
@@ -1737,9 +1739,9 @@ const EPISODES: Record<number, Episode> = {
       { speaker: 'player', text: '목소리 듣자마자 알았어…' },
       { text: '민지가 웃으며 내 손을 덥석 잡았다.' },
       // 위험 상황 ① 민지가 손을 잡음
-      { text: '갑자기 여자와 손을 잡으니 좀 흥분이 됐다. 심장이 괜히 빠르게 뛰었다.', risk: { amount: 20, kind: 'excite' } },
+      { text: '갑자기 여자와 손을 잡으니 좀 흥분이 됐다. 심장이 괜히 빠르게 뛰었다.', risk: { amount: 40, kind: 'excite' } },
       { speaker: 'minji', text: '오늘도 너한테 맛있는 냄새가 난다…?', expression: 'crave', voice: 'ep2/민지/민지14' },
-      { text: '민지는 내 목으로 코끝을 다가가 냄새를 맡으려고 한다.' },
+      { text: '민지는 내 목으로 코끝을 다가가 냄새를 맡으려고 한다.', risk: { amount: 30, kind: 'excite' } },
       { speaker: 'emily', text: '야, 송민지. 뭐하냐?', expression: 'scorn', stage: ['minji', 'emily'], voice: 'ep2/에밀리/에밀리1' },
       { text: '갑작스러운 목소리에 뒤를 돌아보니 은발의 에밀리가 고양이 가면을 쓰고 서 있었다.' },
       { speaker: 'minji', text: '아니 얘 좀 향기가 좋아서.', expression: 'smile', voice: 'ep2/민지/민지15' },
@@ -1757,7 +1759,7 @@ const EPISODES: Record<number, Episode> = {
       { speaker: 'minji', text: '아니 시영아… 얘 말하는 것 좀 봐. 내가 화가 나는 게 당연한 거 아냐?', expression: 'angry', voice: 'ep2/민지/민지20' },
       { speaker: 'minji', text: '근데 너 아까부터 왜 나만 막아? 너도 뒤질래?', expression: 'angry', voice: 'ep2/민지/민지21' },
       { speaker: 'siyeong', text: '아… 아니요!!! 죄송해요… 저분은 좀 많이 무서워서…', expression: 'sad', voice: 'ep2/시영/시영4' },
-      { speaker: 'minji', text: '무,,,,,뭐,,, 나는 그럼 마,,,만만해,,,? 너도 걍 죽자.', expression: 'angry', voice: 'ep2/민지/민지22' },
+      { speaker: 'minji', text: '무...뭐... 나는 그럼 마...만만해...? 너도 걍 죽자.', expression: 'angry', voice: 'ep2/민지/민지22' },
       { text: '상황이 더 커지기 전, 대기하고 있던 선도부 무리가 다가와 민지를 끌고 갔다.', stage: ['siyeong', 'emily'] },
 
       // 에밀리의 질문
@@ -1780,7 +1782,7 @@ const EPISODES: Record<number, Episode> = {
           },
           {
             text: '향수는 안 뿌려.',
-            affection: { emily: 5 },
+            affection: { emily: 10 },
             reply: [
               { speaker: 'emily', text: '그, 그럼 그게 네 체향인 건가……? 그렇군…….', voice: 'ep2/에밀리/에밀리7' },
               { text: '에밀리는 잠시 나를 바라보더니 고개를 돌렸다.' },
@@ -1812,7 +1814,7 @@ const EPISODES: Record<number, Episode> = {
       { speaker: 'siyeong', text: '하영아… 너도 여기 있었구나.', expression: 'smile', stage: ['siyeong'], voice: 'ep2/시영/시영5' },
       { speaker: 'siyeong', text: '내가 원래 말을 잘 못 거는데… 냄새에 이끌려 오니깐 너 앞이었어.', expression: 'shy_smile', voice: 'ep2/시영/시영6' },
       { speaker: 'siyeong', text: '뭔가 너한테 이끌리는 느낌…… 앗, 내가 무슨 말을 하는 거지? 다, 다 잊어 줘.', expression: 'shy_smile', voice: 'ep2/시영/시영7' },
-      { speaker: 'siyeong', text: '그… 부탁이 있는데… 혹시 손목 한 번만 물어봐도 될까…?', expression: 'crave', voice: 'ep2/시영/시영8', cg: cg('02_52') },
+      { speaker: 'siyeong', text: '그… 부탁이 있는데… 혹시 손목 한 번만 물어봐도 될까…?', risk: { amount: 20, kind: 'excite' }, expression: 'crave', voice: 'ep2/시영/시영8', cg: cg('02_52') },
       { speaker: 'player', text: '뭐, 뭐라고?' },
       { speaker: 'player', text: '(잠깐, 손목을 문다고? 여기서 피가 나면 바로 끝이다. 뭐라고 대답해야 하지?)' },
       // 선택지 3. 시영의 부탁
@@ -1830,7 +1832,7 @@ const EPISODES: Record<number, Episode> = {
           },
           {
             text: '손목은 좀 그렇고… 손 정도는 잡아도 돼.',
-            affection: { siyeong: 5 },
+            affection: { siyeong: 10 },
             reply: [
               { speaker: 'siyeong', text: '소, 손을…? 그럼 잠깐만…', expression: 'shy_smile', voice: 'ep2/시영/시영10' },
               { text: '시영이 조심스럽게 내 손을 잡았다. 가까이서 얼굴을 보니 또 심장이 빨라지기 시작했다.', risk: { amount: 30, kind: 'excite' } },
@@ -1838,7 +1840,7 @@ const EPISODES: Record<number, Episode> = {
           },
           {
             text: '너라면… 한 번 정도는 괜찮아.',
-            affection: { siyeong: 10 },
+            affection: { siyeong: 15 },
             reply: [
               { speaker: 'siyeong', text: '저, 정말…?', expression: 'crave', voice: 'ep2/시영/시영11' },
               { text: '시영이 내 손목을 붙잡고 천천히 가까이 다가왔다.' },
@@ -1898,7 +1900,7 @@ const EPISODES: Record<number, Episode> = {
       { text: '나도 모르게 고기를 먹으면서 포도주를 마시게 됐다.' },
       { text: '한 잔을 비우고 나니 얼굴이 뜨거워졌다. 술기운 때문인지 심장도 조금씩 빨리 뛰기 시작했다.' },
       // 위험 상황 ① 포도주
-      { speaker: 'player', text: '(아, 맞다. 흥분하면 안 되는데. 벌써부터 이러면 어떡하지?)', risk: { amount: 20, kind: 'excite' } },
+      { speaker: 'player', text: '(아, 맞다. 흥분하면 안 되는데. 벌써부터 이러면 어떡하지?)', risk: { amount: 40, kind: 'excite' } },
       { speaker: 'minji', text: '야, 너 오랜만이다. 가면무도회 때 그 웃긴 가면 너 맞지?', expression: 'smile', voice: 'ep3/민지/민지1' },
       { text: '고개를 돌리자 송민지가 내 옆자리에 털썩 앉았다.' },
       { speaker: 'minji', text: '하.. 그때 선도부한테 끌려간거 아직도 어이없네. 뭐 그래도 오늘은 막을 사람은 없잖아?', expression: 'less', voice: 'ep3/민지/민지2' },
@@ -1913,11 +1915,11 @@ const EPISODES: Record<number, Episode> = {
       // 위험 상황 ② 민지의 고백 + 선택지 1. 민지의 갑작스러운 고백
       {
         text: '잠깐, 사귀자고? 심장이 뛰는 게 느껴질 정도로 빨라졌다.',
-        risk: { amount: 20, kind: 'excite' },
+        risk: { amount: 40, kind: 'excite' },
         choices: [
           {
             text: '나도 너랑 더 친해지고 싶어.',
-            affection: { minji: 5 },
+            affection: { minji: 10 },
             reply: [
               { speaker: 'minji', text: '아 진짜? 나 그럼 기대해도 되는건가? 흐흥~', expression: 'bigsmile', voice: 'ep3/민지/민지6', cg: null },
               { speaker: 'player', text: '(아니, 친해지고 싶다고 했지 사귀겠다고는 안 했는데…)' },
@@ -1925,7 +1927,7 @@ const EPISODES: Record<number, Episode> = {
           },
           {
             text: '갑자기라 좀 놀랐어.',
-            affection: { minji: 5 },
+            affection: { minji: 10 },
             reply: [{ speaker: 'minji', text: '하긴, 내가 좀 갑작스러웠지? 그래도 잘 생각해 봐!', expression: 'smile', voice: 'ep3/민지/민지7', cg: null }],
           },
           {
@@ -1972,7 +1974,7 @@ const EPISODES: Record<number, Episode> = {
       { text: '젖은 흰 셔츠 너머로 에밀리가 입은 검은색 브래지어의 윤곽이 비쳤다.' },
       { text: '에밀리는 자기 옷을 내려다보더니 얼굴이 빨개져서 급하게 팔로 몸을 가렸다.' },
       { speaker: 'emily', text: '꺄악! 야, 다들 저리 좀 돌아봐!', expression: 'special', voice: 'ep3/에밀리/에밀리8', stage: ['emily'] },
-      { text: '아니, 이런 상황에서 왜 하필 내 쪽을 보는 거야. 나도 모르게 얼굴이 뜨거워지고 심장이 빠르게 뛰었다.' },
+      { text: '아니, 이런 상황에서 왜 하필 내 쪽을 보는 거야. 나도 모르게 얼굴이 뜨거워지고 심장이 빠르게 뛰었다.', risk: { amount: 30, kind: 'excite' } },
       // 선택지 2. 당황한 에밀리에게 (위험 상황 ③, 위험도 100에 닿으면 즉시 배드엔딩)
       {
         speaker: 'player',
@@ -1981,7 +1983,7 @@ const EPISODES: Record<number, Episode> = {
         choices: [
           {
             text: '에밀리, 잠깐! 이거라도 가려!',
-            affection: { emily: 5 },
+            affection: { emily: 10 },
             reply: [
               { text: '나는 고개를 돌린 채 입고 있던 겉옷을 벗어 에밀리에게 내밀었다.' },
               { speaker: 'emily', text: '……고, 고맙다. 그리고 계속 고개 돌리고 있어!', expression: 'special', voice: 'ep3/에밀리/에밀리9' },
@@ -1990,7 +1992,7 @@ const EPISODES: Record<number, Episode> = {
           },
           {
             text: '내가 가려줄게, 이쪽으로 와.',
-            affection: { emily: 10 },
+            affection: { emily: 15 },
             reply: [
               { text: '나는 겉옷을 펼쳐 들고 에밀리 앞으로 다가갔다. 가까이 서자 심장이 더 빠르게 뛰었다.', risk: { amount: 40, kind: 'excite' } },
               // 위험도 100 미만으로 살아남았을 때
@@ -2037,12 +2039,12 @@ const EPISODES: Record<number, Episode> = {
         choices: [
           {
             text: '시영아, 괜찮아? 에밀리한텐 같이 사과하자.',
-            affection: { siyeong: 5 },
+            affection: { siyeong: 10 },
             reply: [{ speaker: 'siyeong', text: '좀 무서워서... 사과하러… 같이… 가줄래…?', expression: 'sad', voice: 'ep3/시영/시영6' }],
           },
           {
             text: '다들 진정해. 차례대로 얘기하자.',
-            affection: { siyeong: 5 },
+            affection: { siyeong: 10 },
             reply: [{ speaker: 'siyeong', text: '네… 일단 진정할게요.', expression: 'sad', voice: 'ep3/시영/시영7' }],
           },
           {
@@ -2070,7 +2072,7 @@ const EPISODES: Record<number, Episode> = {
       { text: '세 명이 날 두고 싸우는데 이게 대체 좋아해야 하는지 무서워해야 하는지 모르겠지만, 초절정 미녀들이 날 두고 싸우다니 그냥 좋았다.', cg: cg('03_55') },
       { text: '물론 심장이 또 뛰기 시작하면 좋다고만 할 수는 없겠지만…' },
       { text: '나는 조용히 물 한 잔을 마시며 다시 한번 마음을 가라앉혔다.', hidePortrait: true },
-      { speaker: 'player', text: '다들…… 일단 진정하고 오늘은 이만 가자.', stage: ['minji', 'siyeong', 'emily'] },
+      { speaker: 'player', text: '다들…… 일단 진정하고 오늘은 이만 가자.', cg: null, stage: ['minji', 'siyeong', 'emily'] },
       { speaker: 'minji', text: '에이, 벌써? 이제 좀 재밌어졌는데~.', expression: 'smile', voice: 'ep3/민지/민지17' },
       { speaker: 'emily', text: '넌 오늘 충분히 시끄러웠거든.', expression: 'scorn', voice: 'ep3/에밀리/에밀리18' },
       { speaker: 'siyeong', text: '하영아…… 그럼 같이 나갈래?', expression: 'shy_smile', voice: 'ep3/시영/시영11' },
@@ -2104,10 +2106,10 @@ const EPISODES: Record<number, Episode> = {
       { speaker: 'player', text: '(나는 또 피로 되어 있는 워터파크인 줄 알고 좀 많이 놀랐네.)' },
 
       // 워터파크에 도착
-      { speaker: 'minji', text: '야, 뭐 해애애! {name}, 빨리 바지 안 벗어? 내가 벗긴다? ㅎ', expression: 'bigsmile', voice: 'ep4/민지/민지1' },
-      { speaker: 'emily', text: '아, 벌써 현기증이 날거 같네. 그냥 {name}만 초대하는 건데.', expression: 'scorn', stage: ['minji', 'emily'], voice: 'ep4/에밀리/에밀리1' },
-      { speaker: 'siyeong', text: '제, 제가 벗길게요!', expression: 'special', stage: ['minji', 'siyeong', 'emily'], voice: 'ep4/시영/시영1' },
-      { speaker: 'player', text: '진짜 뭐라는 거야.' },
+      { speaker: 'minji', text: '야, 뭐 해애애! {name}, 빨리 바지 안 벗어? 내가 벗긴다? ㅎ', expression: 'bigsmile', voice: 'ep4/민지/민지1', silhouette: true },
+      { speaker: 'emily', text: '아, 벌써 현기증이 날거 같네. 그냥 {name}만 초대하는 건데.', expression: 'scorn', stage: ['minji', 'emily'], voice: 'ep4/에밀리/에밀리1', silhouette: true },
+      { speaker: 'siyeong', text: '제, 제가 벗길게요!', expression: 'special', stage: ['minji', 'siyeong', 'emily'], voice: 'ep4/시영/시영1', silhouette: true },
+      { speaker: 'player', text: '진짜 뭐라는 거야.', silhouette: true },
       { text: '나는 뒤를 돌아봤다.' },
       { speaker: 'player', text: '헉.' },
       // TODO(CG): 여자 세 명의 비키니 샷 (준비되면 일러스트로 교체)
@@ -2115,11 +2117,11 @@ const EPISODES: Record<number, Episode> = {
       { speaker: 'player', text: '(셋 다 비키니잖아…… 아니, 다 너무 예쁜데? 나 이거 눈을 어디다 둬야 하는 거야?!)' },
       { speaker: 'player', text: '(아, 보지 말아야 하는데 눈이 자꾸 간다…….)' },
       // 위험 상황 ① 수영복을 처음 보고 당황
-      { text: '순간 얼굴이 조금 뜨거워졌다. 놀란 건 맞지만 아직은 괜찮겠지……?', risk: { amount: 10, kind: 'excite' } },
+      { text: '순간 얼굴이 조금 뜨거워졌다. 놀란 건 맞지만 아직은 괜찮겠지……?', risk: { amount: 40, kind: 'excite' } },
       { speaker: 'emily', text: '{name}. 왜 그렇게 빤히 보는거지? 내 비키니가 그렇게 잘 어울리나?', expression: 'smile', cg: cg('04_56'), voice: 'ep4/에밀리/에밀리2' },
       { speaker: 'player', text: '어…… 응. 진짜 잘 어울려.' },
       { text: '에밀리가 잠시 시선을 피했다가 다시 나를 본다.' },
-      { speaker: 'emily', text: '흥. 그런 건 굳이 말 안해도 알아.', expression: 'special', affection: { emily: 5 }, voice: 'ep4/에밀리/에밀리3' },
+      { speaker: 'emily', text: '흥. 그런 건 굳이 말 안해도 알아.', expression: 'special', affection: { emily: 10 }, voice: 'ep4/에밀리/에밀리3' },
       { text: '나는 괜히 더 쳐다봤다가 들킬까 봐 한 번 숨을 고르고 고개를 돌렸다.', cg: null },
       { speaker: 'minji', text: '야 너 어디봐. 이 누님의 모습을 제대로 봐 둬야지. 인생에 한 번밖에 없는 기회라고.', expression: 'smile', voice: 'ep4/민지/민지2' },
       { speaker: 'minji', text: '뭐 나랑 사귀면 평생 볼 수도 있고?', expression: 'smile', voice: 'ep4/민지/민지3' },
@@ -2127,12 +2129,12 @@ const EPISODES: Record<number, Episode> = {
       { speaker: 'emily', text: '어…? 미친건가? 하… 그냥 닥치고 있어. 수준 떨어지게 하지 말고.', expression: 'scorn', voice: 'ep4/에밀리/에밀리4' },
       { speaker: 'player', text: '(뱀파이어 학교 만세! 대만세! 조상님 감사합니다ㅠㅠㅠㅠ……)' },
       // 위험 상황 ② 두 사람의 장난에 당황
-      { text: '아니, 이러면 안 되는데. 방금 말에 또 조금 흥분해 버렸다.', risk: { amount: 10, kind: 'excite' } },
+      { text: '아니, 이러면 안 되는데. 방금 말에 또 조금 흥분해 버렸다.', risk: { amount: 30, kind: 'excite' } },
 
       // 민지와 파도풀
       { text: '민지가 먼저 파도풀에 뛰어들었다가 물가로 올라온다. 젖은 머리카락을 뒤로 넘기자 어깨에 물방울이 맺힌다.', stage: ['minji'], cg: cg('04_57') },
       { speaker: 'player', text: '(물에 젖은 민지를 보니까 평소랑 또 다른 느낌이었다. 아…… 진짜 심장 좀 진정해라.)' },
-      { text: '그때 파도가 한 번 더 밀려와 민지가 발을 헛디뎠다. 옆에 있던 나를 잡으면서 민지의 허벅지가 내 다리에 살짝 스쳤다.', cg: null },
+      { text: '그때 파도가 한 번 더 밀려와 민지가 발을 헛디뎠다. 옆에 있던 나를 잡으면서 민지의 허벅지가 내 다리에 살짝 스쳤다.', risk: { amount: 20, kind: 'excite' }, cg: null },
       { speaker: 'minji', text: '꺅! 야, 미안. 이건 진짜 실수야!', expression: 'surprised', voice: 'ep4/민지/민지4' },
       { speaker: 'player', text: '아, 알아! 너 괜찮아?' },
       { text: '민지는 내 팔을 잡고 일어서더니 내 얼굴을 빤히 봤다.' },
@@ -2153,7 +2155,7 @@ const EPISODES: Record<number, Episode> = {
           },
           {
             text: '어…… 응. 잘 어울려.',
-            affection: { minji: 5 },
+            affection: { minji: 10 },
             reply: [
               { speaker: 'minji', text: '그렇게 볼 거면 그냥 처음부터 이쁘다고 하지~', expression: 'smile', voice: 'ep4/민지/민지7' },
               { text: '민지가 웃으면서 더 다가오자 나도 모르게 얼굴이 조금 빨개졌다.', risk: { amount: 10, kind: 'excite' } },
@@ -2161,7 +2163,7 @@ const EPISODES: Record<number, Episode> = {
           },
           {
             text: '너무 예뻐서 계속 쳐다보게 돼.',
-            affection: { minji: 10 },
+            affection: { minji: 15 },
             reply: [
               { speaker: 'minji', text: '뭐야, 오늘 왜 이렇게 솔직해? 너 자꾸 그러면 나 헷갈린다?', expression: 'smile', voice: 'ep4/민지/민지8' },
               { text: '민지랑 계속 가까이 있으니 점점 더 두근거렸다. 아, 피 냄새가 짙어지면 안 되는데…….', risk: { amount: 20, kind: 'excite' } },
@@ -2179,9 +2181,9 @@ const EPISODES: Record<number, Episode> = {
       { speaker: 'siyeong', text: '저…… 하영아. 내 수영복은…… 어때?', expression: 'smile', cg: cg('04_58'), voice: 'ep4/시영/시영3' },
       { speaker: 'player', text: '어? 응, 시영이도 진짜 잘 어울려. 예뻐.' },
       { text: '시영이 얼굴을 붉히며 수건을 살짝 끌어당긴다.' },
-      { speaker: 'siyeong', text: '그, 그렇게 보면 부끄러워… 그래도 하영이가 봐주는건 좋아..', expression: 'smile', affection: { siyeong: 5 }, voice: 'ep4/시영/시영4' },
+      { speaker: 'siyeong', text: '그, 그렇게 보면 부끄러워… 그래도 하영이가 봐주는건 좋아..', expression: 'smile', affection: { siyeong: 10 }, voice: 'ep4/시영/시영4' },
       // 위험 상황 ③ 시영과의 대화
-      { speaker: 'player', text: '(아까는 더한 것도 보여 줄 수 있다더니…… 이렇게 부끄러워하니까 또 귀엽네…….)', risk: { amount: 10, kind: 'excite' } },
+      { speaker: 'player', text: '(아까는 더한 것도 보여 줄 수 있다더니…… 이렇게 부끄러워하니까 또 귀엽네…….)', risk: { amount: 30, kind: 'excite' } },
 
       // 파도풀의 소동
       { speaker: 'minji', text: '우리 하영이 놀리는 재미가 있네. 시영아 뭐해? 이리 와봐.', expression: 'bigsmile', stage: ['minji', 'siyeong'], cg: null, voice: 'ep4/민지/민지10' },
@@ -2206,7 +2208,7 @@ const EPISODES: Record<number, Episode> = {
         choices: [
           {
             text: '시선을 돌린 채 옆에 있던 수건을 바로 건네준다.',
-            affection: { emily: 5 },
+            affection: { emily: 10 },
             reply: [
               { speaker: 'player', text: '에밀리, 여기! 나, 나 아무것도 못 봤어!!' },
               { text: '나는 에밀리 쪽을 보지 않고 수건만 건넸다. 놀라긴 했지만 수건을 찾는 데 집중하니 금방 정신이 들었다.' },
@@ -2250,7 +2252,7 @@ const EPISODES: Record<number, Episode> = {
           },
           {
             text: '응, 조금만 더 잡고 있을게.',
-            affection: { siyeong: 5 },
+            affection: { siyeong: 10 },
             reply: [
               { speaker: 'siyeong', text: '저, 정말…? 좋아…', expression: 'smile', voice: 'ep4/시영/시영12' },
               { text: '시영이가 기쁜 듯 웃었다. 그 얼굴을 보니 나도 살짝 두근거렸다.' },
@@ -2258,7 +2260,7 @@ const EPISODES: Record<number, Episode> = {
           },
           {
             text: '나도 시영이 손 좀 더 잡고 싶었어.',
-            affection: { siyeong: 10 },
+            affection: { siyeong: 15 },
             reply: [
               { speaker: 'siyeong', text: '하영이도…? 그럼 더 꽉 잡고 있자..', expression: 'special', voice: 'ep4/시영/시영13' },
               { text: '시영이가 내 쪽으로 바짝 다가왔다. 가까이서 손을 잡고 있으니 점점 흥분이 됐다.', risk: { amount: 10, kind: 'excite' } },
@@ -2343,7 +2345,7 @@ const EPISODES: Record<number, Episode> = {
       { text: '시영이는 내 옆으로 의자를 끌고 오더니 갑자기 머리끈을 꺼냈다.' },
       { speaker: 'siyeong', text: '으으… 아… 머리가 자꾸 내려와서… 머리 좀… 묶어야 겠다…', expression: 'special', voice: 'ep5/시영/시영5' },
       { text: '아니, 머리 묶는데 왜 이상한 소리를 내는 거야. 시영이는 일부러 내 쪽을 힐끔 보면서 머리를 천천히 묶었다.', cg: cg('05_60') },
-      { text: '머리를 묶으니 목덜미가 보였다. 괜히 시선을 어디에 둬야 할지 모르겠고 심장이 조금씩 빨리 뛰는 것 같았다.' },
+      { text: '머리를 묶으니 목덜미가 보였다. 괜히 시선을 어디에 둬야 할지 모르겠고 심장이 조금씩 빨리 뛰는 것 같았다.', risk: { amount: 30, kind: 'excite' } },
       // 선택지 1. 시영의 묶은 머리 (흥분 위험 ①, 생존 시 호감도 적용)
       {
         speaker: 'siyeong',
@@ -2361,7 +2363,7 @@ const EPISODES: Record<number, Episode> = {
           },
           {
             text: '시영아, 머리 묶으니까 잘 어울려.',
-            affection: { siyeong: 5 },
+            affection: { siyeong: 10 },
             reply: [
               { speaker: 'siyeong', text: '저, 정말…? 그럼 앞으로 하영이 앞에서는 계속 묶고 있을게…', expression: 'smile', voice: 'ep5/시영/시영8' },
               { text: '이렇게 좋아할 줄 알았으면 좀 더 덤덤하게 말할걸… 심장이 점점 빨라진다.', risk: { amount: 20, kind: 'excite' } },
@@ -2369,7 +2371,7 @@ const EPISODES: Record<number, Episode> = {
           },
           {
             text: '그렇게 가까이 있으면 나도 두근거리잖아.',
-            affection: { siyeong: 10 },
+            affection: { siyeong: 15 },
             reply: [
               { speaker: 'siyeong', text: '하영이도 두근거려…? 나랑 똑같네… 그럼 조금만 더 가까이 가도 돼…?', expression: 'special', voice: 'ep5/시영/시영9' },
               { text: '시영이가 더 가까이 다가왔다. 아, 내가 왜 그런 말을 했지? 심장이 터질 것 같다.', risk: { amount: 40, kind: 'excite' } },
@@ -2401,11 +2403,11 @@ const EPISODES: Record<number, Episode> = {
       { text: '민지가 다시 주워 온 책을 펴는 척하더니 나한테 바짝 다가와 귓속말했다.' },
       { speaker: 'minji', text: '모르는 문제 있으면 이따가 밖으로 몰래 부를게ㅎㅎ. 하영아~', expression: 'smile', voice: 'ep5/민지/민지6' },
       { speaker: 'player', text: '힉!!!' },
-      { text: '갑자기 귀에 바람이 닿아서 놀랐다. 얼굴이 뜨거워지고 심장도 두근거리기 시작했다.' },
+      { text: '갑자기 귀에 바람이 닿아서 놀랐다. 얼굴이 뜨거워지고 심장도 두근거리기 시작했다.', risk: { amount: 20, kind: 'excite' } },
       { speaker: 'minji', text: '으으으… 아, 가슴 무거워. 공부하기 힘들다..', expression: 'smile', voice: 'ep5/민지/민지7' },
       { text: '민지는 일부러 들으라는 듯 이상한 소리를 내더니 가슴을 책상 위에 턱 올려놓고 나를 바라봤다.', cg: cg('05_61') },
       { speaker: 'minji', text: '하영아, 이렇게 있으면 더 편할까?', expression: 'smile', voice: 'ep5/민지/민지8' },
-      // 선택지 2. 민지의 귓속말 (흥분 위험 ②, 귓속말과 책상 장면을 합쳐 한 번만 판정)
+      // 선택지 2. 민지의 귓속말 (귓속말 자동 판정 뒤, 고른 선택지의 위험도를 한 번 더 적용)
       {
         text: '아니 얘도 대체 왜 이러는 거야. 지금 기말고사 공부하러 온 거 맞아?',
         choices: [
@@ -2419,7 +2421,7 @@ const EPISODES: Record<number, Episode> = {
           },
           {
             text: '그렇게 가까이 오니까 집중이 안 되잖아.',
-            affection: { minji: 5 },
+            affection: { minji: 10 },
             reply: [
               { speaker: 'minji', text: '어? 나 때문에 집중이 안 돼? 그럼 좀 더 가까이 가볼까?', expression: 'smile', voice: 'ep5/민지/민지10' },
               { speaker: 'player', text: '아, 아니! 그런 뜻이 아닌데…!', risk: { amount: 30, kind: 'excite' } },
@@ -2427,7 +2429,7 @@ const EPISODES: Record<number, Episode> = {
           },
           {
             text: '둘이 몰래 나가서 더 가까이 알려줄까?',
-            affection: { minji: 10 },
+            affection: { minji: 15 },
             reply: [
               { speaker: 'minji', text: '뭐야, 너도 나랑 단둘이 있고 싶었구나? 지금 나갈까?', expression: 'bigsmile', voice: 'ep5/민지/민지11' },
               { speaker: 'player', text: '지, 지금 말고… 일단 공부부터 하자!' },
@@ -2472,7 +2474,7 @@ const EPISODES: Record<number, Episode> = {
       { text: '에밀리가 갑자기 단추를 하나씩 풀기 시작했다.', cg: cg('05_63') },
       { speaker: 'player', text: '뭐, 뭐라고?!' },
       { speaker: 'emily', text: '후후 대체 뭘 기대하는거지? 단추 2개만 풀었을 뿐인데, 쫄기는ㅋ', expression: 'smile', voice: 'ep5/에밀리/에밀리11' },
-      { text: '얘 지금 무슨 말을 하는 거야?! 얼굴은 뜨겁고, 에밀리는 자꾸 가까이 오고, 심장은 점점 더 빨라진다.' },
+      { text: '얘 지금 무슨 말을 하는 거야?! 얼굴은 뜨겁고, 에밀리는 자꾸 가까이 오고, 심장은 점점 더 빨라진다.', risk: { amount: 30, kind: 'excite' } },
       // 선택지 3. 에밀리의 유혹 (흥분 위험 ③, 위험도 100에 닿으면 즉시 배드엔딩)
       {
         speaker: 'emily',
@@ -2491,7 +2493,7 @@ const EPISODES: Record<number, Episode> = {
           },
           {
             text: '네가 그렇게 말하니까 더 긴장되잖아.',
-            affection: { emily: 5 },
+            affection: { emily: 10 },
             reply: [
               { speaker: 'emily', text: '내 말 한마디에 긴장하는 건가? 후후, 생각보다 귀엽네?', expression: 'smile', voice: 'ep5/에밀리/에밀리14' },
               { text: '에밀리가 웃으며 조금 더 다가왔다. 피 냄새가 짙어져서 들키는 건 아니겠지…?', risk: { amount: 40, kind: 'excite' } },
@@ -2499,7 +2501,7 @@ const EPISODES: Record<number, Episode> = {
           },
           {
             text: '손목이 궁금하면 더 가까이 와서 봐.',
-            affection: { emily: 10 },
+            affection: { emily: 15 },
             reply: [
               { speaker: 'emily', text: '…정말 내가 가까이 가도 괜찮겠니?', expression: 'surprised_soft', voice: 'ep5/에밀리/에밀리15' },
               { text: '에밀리가 내 손목을 잡고 천천히 얼굴을 가까이했다. 그 순간 심장이 터질 듯이 뛰기 시작했다.' },
@@ -2583,7 +2585,7 @@ const EPISODES: Record<number, Episode> = {
       { speaker: 'minji', text: '하하하! 하영이 당황하는 모습이 너무 귀엽다니까~.', expression: 'bigsmile', voice: 'ep6/민지/민지6' },
       { text: '민지가 내 집사복 넥타이를 손가락으로 툭 건드렸다. 가까이 다가온 얼굴을 보고 있자 괜히 시선을 어디에 둬야 할지 모르겠다.' },
       // 위험 상황 ① 민지가 가까이 다가옴
-      { text: '얼굴이 뜨거워지고 심장이 조금 빨라졌다. 이러다 내 피 냄새가 짙어질지도 모른다. 나는 들키지 않게 숨을 골랐다.', risk: { amount: 10, kind: 'excite' } },
+      { text: '얼굴이 뜨거워지고 심장이 조금 빨라졌다. 이러다 내 피 냄새가 짙어질지도 모른다. 나는 들키지 않게 숨을 골랐다.', risk: { amount: 30, kind: 'excite' } },
       { text: '그때 에밀리가 탈의실에서 나왔다. 단정하게 입은 메이드복이 평소의 도도한 모습과는 또 다른 느낌이었다.', stage: ['minji', 'emily'] },
       { speaker: 'minji', text: '와. 귀족 아가씨가 메이드복을 다 입네?', expression: 'smile', voice: 'ep6/민지/민지7' },
       { speaker: 'emily', text: '이정도야. 어려운 일도 아니지.', expression: 'smile', voice: 'ep6/에밀리/에밀리4' },
@@ -2628,7 +2630,7 @@ const EPISODES: Record<number, Episode> = {
       { speaker: 'minji', text: '주인님은 내가 옆에 있으면 싫어?', expression: 'smile', voice: 'ep6/민지/민지16' },
       { speaker: 'player', text: '싫은 건 아닌데…' },
       { speaker: 'minji', text: '그럼 됐네.', expression: 'smile', voice: 'ep6/민지/민지17' },
-      { text: '민지가 손을 뻗어 조금 비뚤어진 내 넥타이를 바로잡았다. 손끝이 목 가까이에 닿자 나도 모르게 몸이 굳었다.' },
+      { text: '민지가 손을 뻗어 조금 비뚤어진 내 넥타이를 바로잡았다. 손끝이 목 가까이에 닿자 나도 모르게 몸이 굳었다.', risk: { amount: 20, kind: 'excite' } },
       { speaker: 'minji', text: '흐흥, 역시 내 손을 거치니까 훨씬 낫네.', expression: 'smile', voice: 'ep6/민지/민지18' },
       { speaker: 'player', text: '원래는 아니었다는 거야?' },
       { speaker: 'minji', text: '원래는 귀여웠고, 지금은 좀 멋있다는 거지~', expression: 'smile', voice: 'ep6/민지/민지19' },
@@ -2647,7 +2649,7 @@ const EPISODES: Record<number, Episode> = {
       { speaker: 'emily', text: '박하, 아니… 주인님. 제 시중은 마음에 드시나요?', expression: 'smile', voice: 'ep6/에밀리/에밀리12' },
       { text: '얼굴이 가까워지자 찻잔을 들려던 손이 멈췄다.' },
       // 위험 상황 ② 에밀리의 얼굴이 가까워짐
-      { speaker: 'player', text: '(너무 가까운데… 진정하자. 피 냄새가 짙어지기라도 하면 큰일이다.)', risk: { amount: 10, kind: 'excite' } },
+      { speaker: 'player', text: '(너무 가까운데… 진정하자. 피 냄새가 짙어지기라도 하면 큰일이다.)', risk: { amount: 40, kind: 'excite' } },
       { speaker: 'player', text: '으, 응. 잘하는 것 같아.' },
       { speaker: 'emily', text: '그것…뿐인가요?', expression: 'smile', voice: 'ep6/에밀리/에밀리13' },
       { speaker: 'player', text: '잘 어울리고… 예뻐.' },
@@ -2667,7 +2669,7 @@ const EPISODES: Record<number, Episode> = {
       { speaker: 'siyeong', text: '네. 계속 보고 있었어요…', expression: 'shy_smile', voice: 'ep6/시영/시영13' },
       { text: '시영이는 수줍게 웃더니 내 손 가까이에 자기 손을 살짝 올렸다.' },
       // 위험 상황 ③ 시영의 손이 가까이 다가옴
-      { text: '차가운 손이 가까이 오자 조금 진정됐던 심장이 다시 빨라졌다. 나는 시선을 찻잔으로 옮기고 천천히 숨을 내쉬었다.', risk: { amount: 10, kind: 'excite' } },
+      { text: '차가운 손이 가까이 오자 조금 진정됐던 심장이 다시 빨라졌다. 나는 시선을 찻잔으로 옮기고 천천히 숨을 내쉬었다.', risk: { amount: 30, kind: 'excite' } },
       { speaker: 'siyeong', text: '주인님…제가 옆에 앉아도 되…될까요…?', expression: 'shy_smile', voice: 'ep6/시영/시영14' },
       { speaker: 'player', text: '어…어 앉아도 되지…?' },
       { speaker: 'siyeong', text: '하영…아… 아니… 주인님… 제…제가 음식 먹여드려도 되…될까요…?', expression: 'shy_smile', voice: 'ep6/시영/시영15', cg: cg('06_69') },
@@ -2683,7 +2685,7 @@ const EPISODES: Record<number, Episode> = {
         choices: [
           {
             text: '나는 민지의 시중이 제일 좋았어.',
-            affection: { minji: 10 },
+            affection: { minji: 15 },
             reply: [
               { speaker: 'minji', text: '역시! 하영이는 나 고를 줄 알았다니까.', expression: 'bigsmile', voice: 'ep6/민지/민지24' },
               { speaker: 'emily', text: '방금 손님 옆에 멋대로 앉았는데도?', expression: 'scorn', voice: 'ep6/에밀리/에밀리18' },
@@ -2694,7 +2696,7 @@ const EPISODES: Record<number, Episode> = {
           },
           {
             text: '나는 에밀리의 시중을 받고 싶어.',
-            affection: { emily: 10 },
+            affection: { emily: 15 },
             reply: [
               { speaker: 'emily', text: '흠. 당연한 결과로군.', expression: 'smile', voice: 'ep6/에밀리/에밀리19' },
               { speaker: 'minji', text: '풉, 당연한 결과래. 아까 하영이한테 얼굴 들이밀던 건 누구였더라?', expression: 'smile', voice: 'ep6/민지/민지26' },
@@ -2706,7 +2708,7 @@ const EPISODES: Record<number, Episode> = {
           },
           {
             text: '나는 시영이의 시중을 받고 싶어.',
-            affection: { siyeong: 10 },
+            affection: { siyeong: 15 },
             reply: [
               { speaker: 'siyeong', text: '저, 정말? 나 골라 준 거야?', expression: 'surprised_soft', voice: 'ep6/시영/시영18' },
               { speaker: 'player', text: '응. 내가 필요한 것도 먼저 챙겨 줬잖아.' },
@@ -2760,7 +2762,7 @@ const EPISODES: Record<number, Episode> = {
       { speaker: 'emily', text: '야, 송민지! 정신 안 차려?! 여기서 물면 다 끝장이야!', expression: 'angry', voice: 'ep6/에밀리/에밀리23' },
       { speaker: 'minji', text: '아, 시끄러워! 저리 꺼져!', expression: 'crave', voice: 'ep6/민지/민지34' },
       { speaker: 'emily', text: '이성을 완전히 잃었네…! 시영아, 다리 잡아!', expression: 'angry', voice: 'ep6/에밀리/에밀리24' },
-      { text: '시영이까지 달려들어 민지의 다리와 허리를 껴안았다. 네 사람이 한 덩어리가 되어 바닥을 뒹굴듯 몸싸움을 벌였다. 민지가 발버둥 칠 때마다 주변 테이블과 의자가 요란한 소리를 내며 쓰러졌다.', stage: ['minji', 'siyeong', 'emily'], cg: null },
+      { text: '시영이까지 달려들어 민지의 다리와 허리를 껴안았다. 네 사람이 한 덩어리가 되어 바닥을 뒹굴듯 몸싸움을 벌였다. 민지가 발버둥 칠 때마다 주변 테이블과 의자가 요란한 소리를 내며 쓰러졌다.', risk: { amount: 20, kind: 'excite' }, stage: ['minji', 'siyeong', 'emily'], cg: null },
       { speaker: 'siyeong', text: '민지야, 진정해! 나 따라서 심호흡해!', expression: 'surprised', voice: 'ep6/시영/시영22' },
       { speaker: 'minji', text: '놔, 놓으라고……!', expression: 'crave', voice: 'ep6/민지/민지35' },
       { text: '한참을 씩씩거리며 몸부림치던 민지는, 세 사람이 온몸으로 찍어 누른 채 숨을 막고 나서야 겨우 거친 숨을 몰아쉬며 힘을 풀었다.' },
@@ -2804,17 +2806,17 @@ const EPISODES: Record<number, Episode> = {
         choices: [
           {
             text: '민지에게 “저번 일 이후로 괜찮았어? 계속 신경 쓰였어.” 하고 연락한다.',
-            affection: { minji: 10 },
+            affection: { minji: 15 },
             reply: [{ speaker: 'minji', text: '「뭐야, 나 걱정했어? 나도 너한테 할 말 있었는데.」', expression: 'smile', voice: 'ep7/민지/민지1' }],
           },
           {
             text: '에밀리에게 “그때 네가 함께 막아 줘서 고마웠어.” 하고 연락한다.',
-            affection: { emily: 10 },
+            affection: { emily: 15 },
             reply: [{ speaker: 'emily', text: '「마침 나도 너에게 할 이야기가 있어.」', voice: 'ep7/에밀리/에밀리1' }],
           },
           {
             text: '시영에게 “지난번에 네가 옆에 있어서 안심됐어. 오늘은 괜찮아?” 하고 연락한다.',
-            affection: { siyeong: 10 },
+            affection: { siyeong: 15 },
             reply: [{ speaker: 'siyeong', text: '「고마워…… 조금 있다가 만나서 얘기해도 될까?」', expression: 'sad', voice: 'ep7/시영/시영1' }],
           },
           {

@@ -27,14 +27,16 @@ import { ACTIVITIES, getLockedWeek, getWeekCost, getWeekResult, rollDays, type E
 import type { Item } from '../utils/gacha';
 import { HEROINES, PLAYER_NAME, getEpisode, hasMainEpisode, type Affection, type Heroine } from '../utils/episode';
 import { getWeekIndex, isEpisodeDay } from '../utils/gameDate';
-import { DEFAULT_TEXT_SPEED, PROGRESS_KEYS, SETTINGS_KEYS, getNextEpisodeNumber, markCollected, saveChoices, saveEpisodeAffection, useStoredState } from '../utils/storage';
+import { DEFAULT_TEXT_SPEED, PROGRESS_KEYS, SETTINGS_KEYS, canRevive, getCheckpointDate, getNextEpisodeNumber, saveCheckpoint, markCollected, saveChoices, saveEpisodeAffection, useStoredState } from '../utils/storage';
 
 interface Props {
   gameDate: string;
   // 설정의 게임 종료: 시작 화면으로
   onExit: () => void;
-  // 엔딩 후 처음으로: 진행 상황을 지우고 시작 화면으로
+  // 엔딩 후 처음으로: 시작 화면으로 (부활할 수 있으면 시작 화면에서 부활 가능, 없으면 진행 상황을 지움)
   onGameOver: () => void;
+  // 엔딩 후 부활: 이번 달 1주차 체크포인트로 되돌림
+  onRevive: () => void;
   onProceed?: () => void;
 }
 
@@ -49,7 +51,7 @@ const initialDangerWarned: Record<DangerKind, boolean> = { health: false };
 
 // 호감도는 비공개, 골드를 내야 볼 수 있음
 
-export default function MainPage({ gameDate, onExit, onGameOver, onProceed }: Props) {
+export default function MainPage({ gameDate, onExit, onGameOver, onRevive, onProceed }: Props) {
   // 진행 상황은 새로고침해도 유지되도록 저장
   const [storedPlans, setPlans] = useStoredState(PROGRESS_KEYS.plans, initialPlans);
   // 예전 저장에 지금은 없는 활동(공부·쉬기 등)이 남아 있으면 그 주는 기본 활동으로
@@ -157,6 +159,13 @@ export default function MainPage({ gameDate, onExit, onGameOver, onProceed }: Pr
   // 에피소드에서 들키면 정체 발각, 체력 0이면 사망 엔딩
   const ending: EndingKind | null = exposed ? 'exposed' : (DANGER_KINDS.find((kind) => isGameOver(kind, stats)) ?? null);
   const healthDanger = isDanger('health', stats);
+
+  // 매달 1주차(1일)가 되면 진행 상황을 체크포인트로 저장 (배드 엔딩 후 부활하면 여기로 돌아옴)
+  // 위의 저장 훅들이 이번 변화를 먼저 저장한 뒤에 실행되도록 그 아래에 둠
+  // 이미 죽은 상태로 다음 달이 됐으면 저장하지 않아서 지난 체크포인트로 돌아감
+  useEffect(() => {
+    if (gameDate.endsWith('-01') && !ending && getCheckpointDate() !== gameDate) saveCheckpoint(gameDate);
+  }, [gameDate, ending]);
 
   // 들키면 에피소드를 닫고 바로 엔딩
   const expose = useCallback(() => {
@@ -289,7 +298,15 @@ export default function MainPage({ gameDate, onExit, onGameOver, onProceed }: Pr
       {collectionOpen && <CollectionPage onClose={() => setCollectionOpen(false)} />}
       {guideOpen && <GuideTour steps={MAIN_GUIDE} onClose={() => setGuideOpen(false)} />}
       {dangerAlert && !ending && <DangerAlert kind={dangerAlert} stats={stats} onClose={() => setDangerAlert(null)} />}
-      {ending && !busy && <BadEnding kind={ending} gameDate={gameDate} onRestart={onGameOver} />}
+      {ending && !busy && (
+        <BadEnding
+          kind={ending}
+          gameDate={gameDate}
+          canRevive={canRevive()}
+          onRevive={onRevive}
+          onRestart={onGameOver}
+        />
+      )}
       {settingsOpen && (
         <SettingsModal
           volume={volume}

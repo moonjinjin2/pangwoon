@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Affection } from './episode';
+import { START_GAME_DATE } from './gameDate';
 
 export const DATE_KEY = 'gameDate';
 
@@ -20,6 +21,8 @@ export const PROGRESS_KEYS = {
   exposed: 'exposed',
   // 메인 화면 가이드를 아직 안 봤음 (오프닝 영상 전에 true로 저장)
   guidePending: 'guidePending',
+  // 매달 1주차 시작 때 저장해 두는 진행 상황 (배드 엔딩 후 부활하면 여기로 돌아감)
+  checkpoint: 'checkpoint',
 } as const;
 
 // 환경 설정 (새 게임을 시작해도 유지)
@@ -71,6 +74,57 @@ export function remove(key: string) {
 
 export function clearProgress() {
   for (const key of Object.values(PROGRESS_KEYS)) remove(key);
+}
+
+// 체크포인트에 담는 진행 상황 (체크포인트 자신, 가이드 표시 여부는 제외)
+const CHECKPOINT_EXCLUDED: string[] = [PROGRESS_KEYS.checkpoint, PROGRESS_KEYS.guidePending];
+const SNAPSHOT_KEYS = Object.values(PROGRESS_KEYS).filter((key) => !CHECKPOINT_EXCLUDED.includes(key));
+
+interface Checkpoint {
+  // 돌아갈 게임 날짜 (그 달 1일)
+  date: string;
+  // 진행 상황 키 → 저장돼 있던 값 (없던 키는 null)
+  data: Record<string, string | null>;
+}
+
+function loadCheckpoint(): Checkpoint | null {
+  const raw = load(PROGRESS_KEYS.checkpoint);
+  if (raw === null) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    return typeof parsed?.date === 'string' && isPlainObject(parsed.data) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+// 지금 저장된 진행 상황을 그 날짜의 체크포인트로 저장
+export function saveCheckpoint(date: string) {
+  const data = Object.fromEntries(SNAPSHOT_KEYS.map((key) => [key, load(key)]));
+  save(PROGRESS_KEYS.checkpoint, JSON.stringify({ date, data }));
+}
+
+export function getCheckpointDate() {
+  return loadCheckpoint()?.date ?? null;
+}
+
+// 부활할 수 있는지 (돌아갈 체크포인트가 있어야 함, 부활 횟수는 무제한)
+// 첫 달(4월)에 죽으면 돌아가 봐야 새 게임과 같으므로 부활 없이 처음으로
+export function canRevive() {
+  const checkpoint = loadCheckpoint();
+  return checkpoint !== null && checkpoint.date !== START_GAME_DATE;
+}
+
+// 체크포인트의 진행 상황으로 되돌림 (돌아간 날짜, 부활할 수 없으면 null)
+export function restoreCheckpoint() {
+  const checkpoint = loadCheckpoint();
+  if (!checkpoint) return null;
+  for (const key of SNAPSHOT_KEYS) {
+    const value = checkpoint.data[key];
+    if (typeof value === 'string') save(key, value);
+    else remove(key);
+  }
+  return checkpoint.date;
 }
 
 function isPlainObject(value: unknown): value is object {

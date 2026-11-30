@@ -4,7 +4,8 @@ import MainPage from './pages/MainPage';
 import IntroVideo from './components/IntroVideo';
 import { hasMainEpisode } from './utils/episode';
 import { START_GAME_DATE, getMonth, getNextWeekDate, isEpisodeDay } from './utils/gameDate';
-import { DATE_KEY, PROGRESS_KEYS, clearProgress, load, remove, save } from './utils/storage';
+import { DATE_KEY, PROGRESS_KEYS, canRevive, clearProgress, getCheckpointDate, load, loadJSON, remove, restoreCheckpoint, save } from './utils/storage';
+import { DANGER_KINDS, INITIAL_STATS, isGameOver } from './components/StatsBox';
 import LoadingScreen from './components/LoadingScreen';
 import { CORE_IMAGES, useMinLoading, usePreload } from './utils/preload';
 
@@ -23,12 +24,20 @@ function loadScreen(hasSave: boolean): Screen {
   return 'start';
 }
 
+// 저장된 게임이 배드 엔딩 상태인지 (정체 발각 또는 체력 0)
+function isSavedGameOver() {
+  const stats = loadJSON(PROGRESS_KEYS.stats, INITIAL_STATS);
+  return loadJSON(PROGRESS_KEYS.exposed, false) || DANGER_KINDS.some((kind) => isGameOver(kind, stats));
+}
+
 function Game() {
   // 저장된 게임이 있는지 (게임 날짜가 저장돼 있으면 이어하기 가능)
   const [hasSave, setHasSave] = useState(() => load(DATE_KEY) !== null);
   const [gameDate, setGameDate] = useState(() => load(DATE_KEY) ?? START_GAME_DATE);
   // 처음 접속하면 시작 화면부터 (저장된 게임이 있으면 이어하기로 메인 화면), 새로고침하면 보던 화면 그대로
   const [screen, setScreen] = useState<Screen>(() => loadScreen(hasSave));
+  // 부활하면 메인 화면을 새로 그려 되돌린 진행 상황을 다시 불러옴
+  const [mainKey, setMainKey] = useState(0);
 
   useEffect(() => {
     try {
@@ -75,13 +84,28 @@ function Game() {
   // 진행 상황은 그대로 두고 시작 화면으로 (이어하기로 돌아올 수 있음)
   const handleExit = () => setScreen('start');
 
-  // 엔딩을 보면 게임이 끝나므로 진행 상황을 모두 지우고 시작 화면으로 (이어하기 불가)
+  // 엔딩 후 시작 화면으로. 부활할 수 있으면 진행 상황을 남겨 두고 시작 화면에서 부활할 수 있게 함
+  // 부활할 수 없으면(첫 달 등) 게임이 끝나므로 진행 상황을 모두 지움 (이어하기 불가)
   const handleGameOver = () => {
+    if (canRevive()) {
+      setScreen('start');
+      return;
+    }
     clearProgress();
     remove(DATE_KEY);
     setHasSave(false);
     setGameDate(START_GAME_DATE);
     setScreen('start');
+  };
+
+  // 이번 달 1주차 체크포인트로 되돌리고 메인 화면으로 (부활 횟수 제한 없음)
+  const handleRevive = () => {
+    const date = restoreCheckpoint();
+    if (!date) return;
+    save(DATE_KEY, date);
+    setGameDate(date);
+    setMainKey((k) => k + 1);
+    setScreen('main');
   };
 
   const handleProceed = () => {
@@ -94,15 +118,31 @@ function Game() {
 
   let page;
   if (screen === 'start') {
+    // 배드 엔딩 상태로 저장돼 있고 부활할 수 있으면 이어하기 대신 부활하기
+    const checkpointDate = hasSave && isSavedGameOver() && canRevive() ? getCheckpointDate() : null;
     page = (
       <StartPage
         onNewGame={handleNewGame}
         onContinue={hasSave ? () => setScreen('main') : undefined}
+        revive={
+          checkpointDate
+            ? { month: Number(checkpointDate.split('-')[1]), onRevive: handleRevive }
+            : undefined
+        }
       />
     );
   } else if (screen === 'intro') page = <IntroVideo onDone={handleIntroDone} />;
   else
-    page = <MainPage gameDate={gameDate} onExit={handleExit} onGameOver={handleGameOver} onProceed={handleProceed} />;
+    page = (
+      <MainPage
+        key={mainKey}
+        gameDate={gameDate}
+        onExit={handleExit}
+        onGameOver={handleGameOver}
+        onRevive={handleRevive}
+        onProceed={handleProceed}
+      />
+    );
 
   return (
     <>

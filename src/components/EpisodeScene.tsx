@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import StatPopupView, { type StatPopupKind } from './StatPopup';
 import schoolImg from '../img/background/school.jpg';
 import SettingsModal from './SettingsModal';
 import MenuButton from './ui/MenuButton';
@@ -40,8 +41,12 @@ const RISK_COLOR = '#ff4d6a';
 // 위험도가 이 이상이면 위험도 상자 테를 붉게 강조하고 화면 가장자리도 붉게 맥박침
 const RISK_WARN = 60;
 
-// 대사가 나오며 오른 위험도 (avoided: 정신력으로 피함)
-type RiskHit = { amount: number; avoided: boolean };
+// 대사가 나오며 오른 위험도 (avoided: 정신력으로 피함 · reduced: 위장도로 상승량이 줄어듦)
+type RiskHit = { amount: number; avoided: boolean; reduced: boolean };
+
+// 스탯 덕분에 위기를 넘겼을 때 화면 가운데에 띄우는 팝업 (확인을 누르면 닫힘)
+// 위장도: 상승량이 줄었을 때 · 정신력: 흥분 위험을 피했을 때 · 매력: 호감도 보너스가 붙었을 때
+type StatPopup = StatPopupKind;
 
 // 종이를 확대해서 그 지점을 화면 가운데로 (종이 밖이 보이지 않게 가장자리에서 멈춤)
 function posterTransform(zoom: Poster['zoom']) {
@@ -92,6 +97,65 @@ function portraitLeft(position: number, ratio?: number, scale = 1) {
   return `clamp(calc(${half}), ${position}%, calc(100% - ${half}))`;
 }
 
+// 무대 위치가 바뀔 때 비켜서는 시간 (.episode__character--moving의 left 전환 시간과 같게)
+const MOVE_MS = 350;
+
+// 히로인 스탠딩 한 명
+// 표정이 바뀌면 새 그림의 디코딩이 끝난 뒤에 바꿔서, 큰 PNG를 그리는 순간 디코딩하느라 화면이 멈칫하지 않게 함 (그동안은 이전 표정 유지)
+// 그림 요소는 바꾸지 않고 이미지 주소만 바꿔서, 포즈가 바뀌어도 다시 페이드인하며 깜박이지 않음
+function StandingImage({ src, className, position, ratios, onRatio }: {
+  src: string;
+  className: string;
+  // 무대 위치 (화면 너비 %)
+  position: number;
+  ratios: Record<string, number>;
+  onRatio: (src: string, img: HTMLImageElement) => void;
+}) {
+  const [shown, setShown] = useState(src);
+  useEffect(() => {
+    if (src === shown) return;
+    let alive = true;
+    const img = warmImage(src);
+    // 디코딩에 실패해도 그림은 바꿈
+    const swap = () => {
+      if (!alive) return;
+      onRatio(src, img);
+      setShown(src);
+    };
+    img.decode().then(swap, swap);
+    return () => {
+      alive = false;
+    };
+  }, [src]);
+  // 다른 캐릭터가 등장·퇴장해서 무대 위치가 바뀌면 그때만 부드럽게 비켜섬 (표정·포즈가 바뀔 때는 바로 바뀜)
+  const prevPosition = useRef(position);
+  const [moving, setMoving] = useState(false);
+  useEffect(() => {
+    if (prevPosition.current === position) return;
+    prevPosition.current = position;
+    setMoving(true);
+    const timer = setTimeout(() => setMoving(false), MOVE_MS);
+    return () => clearTimeout(timer);
+  }, [position]);
+  // 위치가 바뀐 바로 그 화면부터 이동 효과가 걸려 있어야 해서 아직 기록 전이면 바로 이동 중으로 봄
+  if (moving || prevPosition.current !== position) className += ' episode__character--moving';
+  // 다른 그림보다 크게 보이는 스탠딩은 줄여 그림
+  const scale = portraitScale(shown);
+  const ratio = ratios[shown];
+  return (
+    <img
+      className={className}
+      style={{
+        left: portraitLeft(position, ratio, scale),
+        ...(scale !== 1 && { height: `calc(${PORTRAIT_HEIGHT} * ${scale})` }),
+      }}
+      src={shown}
+      onLoad={(e) => onRatio(shown, e.currentTarget)}
+      alt=""
+    />
+  );
+}
+
 export default function EpisodeScene({ number, label, episode, background = episode.background ?? schoolImg, showPlayer = false, replay, onDone, onExit, onEndReplay, stats = INITIAL_STATS, affection: baseAffection, onExposed }: Props) {
   // 선택지를 고르면 그 답변 대사가 끼워지므로 대사 목록을 상태로 관리
   const [lines, setLines] = useState(() => (replay ? getReplayLines(episode.lines, replay) : episode.lines));
@@ -130,6 +194,17 @@ export default function EpisodeScene({ number, label, episode, background = epis
   const blocked = (caught && !badEnd) || exposed;
   // 방금 고른 선택지의 호감도 변화 (다음 대사로 넘어가면 사라짐)
   const [feedback, setFeedback] = useState<Partial<Affection> | null>(null);
+  // 띄울 스탯 팝업 (앞에서부터 하나씩 보여 주고, 확인을 누르면 다음 팝업)
+  const [popups, setPopups] = useState<StatPopup[]>([]);
+  // 다시 보기에서는 띄우지 않고, 이미 기다리는 종류는 또 넣지 않음
+  const queuePopups = (kinds: StatPopup[]) => {
+    if (replay || kinds.length === 0) return;
+    setPopups((prev) => [...prev, ...kinds.filter((k, i) => !prev.includes(k) && kinds.indexOf(k) === i)]);
+  };
+  const closePopup = () => {
+    playSound('confirm');
+    setPopups((prev) => prev.slice(1));
+  };
   const [auto, setAuto] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -175,6 +250,15 @@ export default function EpisodeScene({ number, label, episode, background = epis
   }
   // 이번 장면에 이미 등장한 캐릭터가 있으면 이미지 없는 주인공 대사 중에도 계속 보여줌
   const portraitVisible = stage.length > 0 && !!speaker;
+  // 실루엣 여부: 이미지가 보이는 대사(누군가 말하는 대사)에서만 바뀌고, 이미지가 내려가 있는 동안에는 직전 상태를 유지
+  // (실루엣 대사 뒤 내레이션에서 이미지가 페이드아웃하는 동안 원본이 드러나지 않게)
+  let silhouette = false;
+  for (let i = index; i >= sceneStart; i--) {
+    if (lines[i].silhouette || lines[i].speaker) {
+      silhouette = !!lines[i].silhouette;
+      break;
+    }
+  }
   // 아직 아무도 등장하지 않았으면 다음에 등장할 캐릭터를 투명하게 깔아둠 (첫 등장도 페이드인)
   const upcoming = lines.slice(index).map(portraitOf).find(Boolean);
   const shownSpeakers = stage.length > 0 ? stage : upcoming ? [upcoming] : [];
@@ -241,21 +325,29 @@ export default function EpisodeScene({ number, label, episode, background = epis
   const pickedBackground = lineBackground ?? background;
   const shownBackground = typeof pickedBackground === 'string' && !READY_BACKGROUNDS.has(pickedBackground) ? schoolImg : pickedBackground;
 
-  // 이 에피소드 의상의 캐릭터 이미지와 일러스트를 미리 불러와서 처음 등장할 때 비어 보이지 않게 함
+  // 이 에피소드 의상의 캐릭터 이미지와 일러스트를 미리 내려받아 둠 (처음 등장할 때 비어 보이지 않게)
+  // 한꺼번에 디코딩하면 시작할 때 화면이 멈칫하고, 붙잡아 두지 않은 디코딩 결과는 브라우저가 버려서
+  // 여기서는 받기만 하고 디코딩은 아래에서 곧 나올 그림만 함
   useEffect(() => {
     const images = [...Object.values(SPEAKERS).map((s) => s.image), ...outfitImages(episode.outfit), ...getEpisodeCgs(episode)];
-    for (const image of images) {
-      const img = new Image();
-      img.src = image;
-      img.decode().catch(() => { });
-    }
+    for (const image of images) new Image().src = image;
   }, [episode]);
 
   // 대사가 바뀌면 그 대사의 더빙 음성을 재생 (넘기면 이전 음성은 끊음)
   // 여러 개면 동시에 재생하고, 모두 끝나야 자동 진행
-  // 다음 몇 대사에 나올 일러스트·배경·종이 이미지와 음성을 미리 준비해 둠 (나오는 순간 멈칫하지 않게)
+  // 다음 몇 대사에 나올 스탠딩·일러스트·배경·종이 이미지와 음성을 미리 준비해 둠 (나오는 순간 멈칫하지 않게)
+  // 스탠딩은 디코딩이 끝나면 비율도 기억해 둬서 처음 등장할 때 자리를 다시 잡느라 미끄러지지 않게 함
   useEffect(() => {
     for (const l of lines.slice(index, index + PREPARE_AHEAD)) {
+      const speaker = portraitOf(l);
+      const portraits = [
+        ...(speaker ? [portraitImage(speaker, l.expression, episode.outfit)] : []),
+        ...(l.stage ?? []).filter((s) => s !== speaker).map((s) => portraitImage(s, undefined, episode.outfit)),
+      ];
+      for (const url of portraits) {
+        const img = warmImage(url);
+        if (!PORTRAIT_RATIOS.has(url)) img.decode().then(() => rememberRatio(url, img), () => {});
+      }
       for (const url of [l.cg, l.background, l.poster?.image]) if (url) warmImage(url);
       const keys = typeof l.voice === 'string' ? [l.voice] : (l.voice ?? []);
       for (const key of keys) {
@@ -300,12 +392,17 @@ export default function EpisodeScene({ number, label, episode, background = epis
   // 호감도 변화를 더하고 (오르는 호감도에는 매력 보너스) 화면에 표시
   const gainAffection = (changes: Partial<Affection>[]) => {
     const gained: Partial<Affection> = {};
+    // 매력 보너스로 호감도가 원래보다 더 올랐는지
+    let charmed = false;
     for (const change of changes) {
       for (const [key, value] of Object.entries(change) as [Heroine, number][]) {
-        gained[key] = (gained[key] ?? 0) + boostAffection(value, stats.charm);
+        const boosted = boostAffection(value, stats.charm);
+        if (boosted > value) charmed = true;
+        gained[key] = (gained[key] ?? 0) + boosted;
       }
     }
     if (Object.keys(gained).length === 0) return;
+    if (charmed) queuePopups(['charm']);
     setAffection((prev) => {
       const sum = { ...prev };
       for (const [key, value] of Object.entries(gained) as [Heroine, number][]) {
@@ -326,23 +423,29 @@ export default function EpisodeScene({ number, label, episode, background = epis
     let total = risk.total;
     let last: RiskHit | null = null;
     const changes: Partial<Affection>[] = [];
+    const saved: StatPopup[] = [];
     for (let i = index + 1; i <= target; i++) {
       if (!visible(current[i])) continue;
       const hit = hitRisk(current[i]);
       if (hit) {
         total += hit.amount;
         last = hit;
+        if (hit.avoided) saved.push('mental');
+        if (hit.reduced) saved.push('disguise');
       }
       if (current[i].affection && !replay) changes.push(current[i].affection!);
     }
     total = Math.max(0, Math.min(RISK_LIMIT, total));
     setRisk({ total, last });
+    queuePopups(saved);
     // 위험도 문구와 같이 효과음 (정신력으로 회피했을 때는 위험도가 바뀌지 않아 소리 없음)
     if (last && !last.avoided) {
       if (last.amount > 0) playSound('riskUp');
       else if (last.amount < 0) playSound('riskDown');
     }
     gainAffection(changes);
+    // 결국 들켰으면 넘긴 위기 팝업은 띄우지 않음 (이번 선택지로 붙은 매력 팝업까지 지움)
+    if (caughtAt(total)) setPopups([]);
     setIndex(target);
     setTyped(0);
     return total;
@@ -369,7 +472,9 @@ export default function EpisodeScene({ number, label, episode, background = epis
 
   // 타이핑 중이면 문장을 바로 다 보여주고, 아니면 다음 대사로 (선택지가 떠 있으면 무시)
   const advance = () => {
-    if (blocked) {
+    if (popups.length > 0) {
+      closePopup();
+    } else if (blocked) {
       return;
     } else if (typing) {
       setTyped(text.length);
@@ -433,9 +538,10 @@ export default function EpisodeScene({ number, label, episode, background = epis
         setExposed(true);
         return;
       }
-      // 남은 대사 대신 배드엔딩 장면으로
+      // 남은 대사 대신 배드엔딩 장면으로 (배드엔딩 첫 대사가 CG를 따로 정하지 않았으면 떠 있던 CG는 지움)
       setBadEnd(true);
-      setLines((prev) => [...prev.slice(0, index + 1), ...badEnding]);
+      const [first, ...rest] = badEnding;
+      setLines((prev) => [...prev.slice(0, index + 1), first.cg === undefined ? { ...first, cg: null } : first, ...rest]);
       setIndex(index + 1);
       setTyped(0);
       setFeedback(null);
@@ -482,6 +588,14 @@ export default function EpisodeScene({ number, label, episode, background = epis
     const onKeyDown = (e: KeyboardEvent) => {
       // 설정 창은 Esc를 직접 받아 닫힘
       if (settingsOpen || blocked) return;
+      // 스탯 팝업이 떠 있으면 Enter·Space·Esc로 닫기만 함 (뒤의 선택지가 골라지지 않게)
+      if (popups.length > 0) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
+          e.preventDefault();
+          closePopup();
+        }
+        return;
+      }
       // 선택지에서 H를 누르고 있으면 CG만 보기
       if (canPeek && e.key.toLowerCase() === 'h') {
         e.preventDefault();
@@ -547,19 +661,14 @@ export default function EpisodeScene({ number, label, episode, background = epis
 
       <div className="episode__cast" hidden={!!cg}>
         {shownSpeakers.map((s, i) => {
-          const src = portraitImage(s, expressions[s], episode.outfit);
-          const scale = portraitScale(src);
           return (
-            <img
+            <StandingImage
               key={s}
-              className={`episode__character episode__character--${s}${portraitVisible ? ' episode__character--shown' : ''}${activeSpeaker && activeSpeaker !== s ? ' episode__character--dim' : ''}`}
-              style={{
-                left: portraitLeft(stagePositions[i], portraitRatios[src], scale),
-                ...(scale !== 1 && { height: `calc(${PORTRAIT_HEIGHT} * ${scale})` }),
-              }}
-              src={src}
-              onLoad={(e) => rememberRatio(src, e.currentTarget)}
-              alt=""
+              src={portraitImage(s, expressions[s], episode.outfit)}
+              className={`episode__character episode__character--${s}${portraitVisible ? ' episode__character--shown' : ''}${activeSpeaker && activeSpeaker !== s ? ' episode__character--dim' : ''}${silhouette ? ' episode__character--silhouette' : ''}`}
+              position={stagePositions[i]}
+              ratios={portraitRatios}
+              onRatio={rememberRatio}
             />
           );
         })}
@@ -612,12 +721,12 @@ export default function EpisodeScene({ number, label, episode, background = epis
       )}
 
 
-      {(feedbackItems.length > 0 || risk.last) && (
+      {/* 정신력으로 피한 위험은 가운데 팝업으로 알려서 여기엔 표시하지 않음 */}
+      {(feedbackItems.length > 0 || (risk.last && !risk.last.avoided)) && (
         <div className="g-episode__affection">
           {risk.last &&
-            (risk.last.avoided ? (
-              <span className="g-episode__affection--up">🛡 정신력으로 버텼다! 위험 회피</span>
-            ) : risk.last.amount < 0 ? (
+            !risk.last.avoided &&
+            (risk.last.amount < 0 ? (
               <span className="g-episode__affection--down">💧 진정했다! 위험도 {risk.last.amount}</span>
             ) : (
               <span className="g-episode__affection--risk">⚠ 위험도 +{risk.last.amount}</span>
@@ -628,6 +737,19 @@ export default function EpisodeScene({ number, label, episode, background = epis
               {value}
             </span>
           ))}
+        </div>
+      )}
+
+      {/* 스탯 덕분에 위기를 넘긴 팝업 (확인 버튼이나 화면 어디를 눌러도 닫힘) */}
+      {popups.length > 0 && (
+        <div
+          className="g-episode__stat-popup"
+          onClick={(e) => {
+            e.stopPropagation();
+            closePopup();
+          }}
+        >
+          <StatPopupView key={popups[0]} kind={popups[0]} onClose={closePopup} />
         </div>
       )}
 

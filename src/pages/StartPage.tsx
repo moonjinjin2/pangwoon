@@ -10,9 +10,11 @@ interface Props {
   onNewGame: () => void;
   // 저장된 진행 상황이 없으면 이어하기를 막음
   onContinue?: () => void;
+  // 배드 엔딩 상태로 저장돼 있으면 이어하기 대신 부활하기 (돌아갈 달)
+  revive?: { month: number; onRevive: () => void };
 }
 
-export default function StartPage({ onNewGame, onContinue }: Props) {
+export default function StartPage({ onNewGame, onContinue, revive }: Props) {
   // 저장된 게임이 있는데 새로 시작하려 하면 진행 상황이 지워진다고 한 번 더 확인
   const [confirming, setConfirming] = useState(false);
   // 이어할 게임이 있으면 이어하기를 먼저 강조
@@ -34,7 +36,9 @@ export default function StartPage({ onNewGame, onContinue }: Props) {
     ]
     : [
       { label: '새로 입학하기', onSelect: onContinue ? openConfirm : onNewGame },
-      { label: '이어하기', onSelect: onContinue },
+      revive
+        ? { label: `${revive.month}월로 부활`, onSelect: revive.onRevive }
+        : { label: '이어하기', onSelect: onContinue },
     ];
   const enabled = items.map(({ onSelect }) => !!onSelect);
 

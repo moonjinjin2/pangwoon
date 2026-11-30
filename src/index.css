@@ -1340,8 +1340,8 @@ body {
   opacity: 0;
   transform: translate(-50%, 12px);
   transform-origin: bottom center;
+  /* 위치(left)·크기는 바로 바뀜: 표정·포즈가 바뀔 때 미끄러지거나 커졌다 줄어들지 않게 */
   transition:
-    left 0.35s ease-out,
     opacity 0.25s ease-out,
     transform 0.25s ease-out,
     filter 0.25s ease-out;
@@ -1355,6 +1355,15 @@ body {
   }
 }
 
+/* 다른 캐릭터가 등장·퇴장해서 무대 위치가 바뀔 때만 부드럽게 비켜섬 */
+.episode__character--moving {
+  transition:
+    left 0.35s ease-out,
+    opacity 0.25s ease-out,
+    transform 0.25s ease-out,
+    filter 0.25s ease-out;
+}
+
 .episode__character--shown {
   opacity: 1;
   transform: translate(-50%, 0);
@@ -1363,6 +1372,23 @@ body {
 /* 여러 명이 있을 때 말하지 않는 캐릭터 */
 .episode__character--dim {
   filter: brightness(0.55);
+}
+
+/* 아직 모습이 보이지 않는 캐릭터 (검은 실루엣)
+   켜질 때는 filter 전환 없이 바로 검게 칠해서 등장 페이드인·표정 교체 중에 원본이 비치지 않게 하고,
+   풀릴 때만 기본 전환(filter 0.25s)으로 서서히 드러남 */
+.episode__character.episode__character--silhouette {
+  filter: brightness(0);
+  transition:
+    opacity 0.25s ease-out,
+    transform 0.25s ease-out;
+}
+
+.episode__character.episode__character--silhouette.episode__character--moving {
+  transition:
+    left 0.35s ease-out,
+    opacity 0.25s ease-out,
+    transform 0.25s ease-out;
 }
 
 .episode__character--player {
@@ -3524,16 +3550,31 @@ body {
   font-size: 1.05rem;
 }
 
-.bad-ending__restart {
-  margin-top: 20px;
+.bad-ending__menu {
+  margin-top: calc(40 * var(--u));
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.8s;
 }
 
-.bad-ending--3 .bad-ending__restart {
+.bad-ending--3 .bad-ending__menu {
   opacity: 1;
   pointer-events: auto;
+}
+
+/* 연출 중에는 버튼이 흐려지지 않게 (아직 숨어 있어 눌리지만 않으면 됨) */
+.bad-ending__menu .g-choice:disabled {
+  color: rgba(246, 230, 220, 0.62);
+}
+
+/* 부활하기 아래 작은 안내 (돌아갈 달) */
+.bad-ending__menu-sub {
+  display: block;
+  margin-top: calc(4 * var(--u));
+  font-size: calc(17 * var(--u));
+  letter-spacing: 0.06em;
+  color: rgba(243, 219, 226, 0.7);
+  text-shadow: none;
 }
 
 @keyframes stat-warn-blink {

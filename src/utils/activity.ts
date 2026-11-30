@@ -8,6 +8,9 @@ import gymFailGif from '../img/activity/침대뒹굴기_실패.gif';
 import meditateSuccessGif from '../img/activity/명상_성공.gif';
 import meditateNormalGif from '../img/activity/명상_보통.gif';
 import meditateFailGif from '../img/activity/명상_실패.gif';
+import bloodSuccessGif from '../img/activity/채혈_성공.gif';
+import bloodNormalGif from '../img/activity/채혈_보통.gif';
+import bloodFailGif from '../img/activity/채혈_실패.gif';
 import tanningSuccessGif from '../img/activity/화이트태닝_성공.gif';
 import tanningNormalGif from '../img/activity/화이트태닝_보통.gif';
 import tanningFailGif from '../img/activity/화이트태닝_실패.gif';
@@ -62,6 +65,7 @@ export const ACTIVITIES: Record<Activity, ActivityInfo> = {
     icon: '🩸',
     color: '#d8475f',
     message: '헌혈의 집에서 피를 뽑습니다...',
+    animation: { success: bloodSuccessGif, normal: bloodNormalGif, fail: bloodFailGif },
     frames: ['🩸', '💉', '💰'],
     cost: 0,
     perDay: {

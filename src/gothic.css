@@ -1664,6 +1664,335 @@
   color: var(--hud-red);
 }
 
+/* 스탯(위장도·정신력·매력) 덕분에 위기를 넘겼을 때 화면 가운데 팝업 (누르면 닫힘, 다른 UI 위에 덮음) */
+.g-episode__stat-popup {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 2, 8, 0.45);
+  cursor: pointer;
+  animation: episode-dim-in 0.25s ease;
+}
+
+.stat-popup {
+  /* 팝업 전용 크기 단위: 이 값만 바꾸면 팝업 전체 크기가 같이 바뀜 */
+  --pu: calc(var(--u) * 0.7);
+  --sp-gold: #e3b48c;
+  --sp-rose: #c98a8e;
+  --sp-frame: rgba(214, 150, 140, 0.85);
+  --sp-bg: radial-gradient(ellipse at 50% 30%, #3d1529 0%, #2a0d1c 55%, #1f0814 100%);
+  position: relative;
+  width: min(calc(780 * var(--pu)), 92vw);
+  padding: calc(40 * var(--pu)) calc(70 * var(--pu)) calc(52 * var(--pu));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: var(--g-text);
+  background: var(--sp-bg);
+  border: calc(3 * var(--pu)) solid var(--sp-frame);
+  border-radius: calc(26 * var(--pu));
+  /* 안쪽 두 번째 테두리 + 바깥 그림자 */
+  box-shadow:
+    inset 0 0 0 calc(9 * var(--pu)) #2a0d1c,
+    inset 0 0 0 calc(10.5 * var(--pu)) rgba(214, 150, 140, 0.45),
+    inset 0 0 calc(60 * var(--pu)) rgba(0, 0, 0, 0.45),
+    0 calc(12 * var(--pu)) calc(40 * var(--pu)) rgba(0, 0, 0, 0.65);
+  cursor: default;
+  animation: stat-popup-in 0.3s ease-out;
+}
+
+/* 은은한 결 */
+.stat-popup::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--g-grain);
+  opacity: 0.08;
+  pointer-events: none;
+}
+
+/* 매력: 위쪽 가운데가 둥글게 솟은 판 (문장이 그 안에 들어감) */
+.stat-popup__arch {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 3 * var(--pu));
+  width: calc(300 * var(--pu));
+  height: calc(80 * var(--pu));
+  transform: translateX(-50%);
+  background: #2f0f20;
+  border: calc(3 * var(--pu)) solid var(--sp-frame);
+  border-bottom: none;
+  border-radius: calc(150 * var(--pu)) calc(150 * var(--pu)) 0 0 / calc(80 * var(--pu)) calc(80 * var(--pu)) 0 0;
+}
+
+/* 판과 이어지는 부분의 테두리를 가림 */
+.stat-popup__arch::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(-12 * var(--pu));
+  height: calc(16 * var(--pu));
+  background: #2f0f20;
+}
+
+.stat-popup__star {
+  position: absolute;
+  left: 50%;
+  width: calc(34 * var(--pu));
+  height: calc(34 * var(--pu));
+  transform: translateX(-50%);
+  filter: drop-shadow(0 0 calc(6 * var(--pu)) rgba(255, 210, 170, 0.6));
+}
+
+.stat-popup__star--top {
+  top: calc(-19 * var(--pu));
+}
+
+.stat-popup--charm .stat-popup__star--top {
+  top: calc(-96 * var(--pu));
+  width: calc(22 * var(--pu));
+  height: calc(22 * var(--pu));
+}
+
+.stat-popup--disguise .stat-popup__star--top {
+  display: none;
+}
+
+.stat-popup__star--bottom {
+  bottom: calc(-19 * var(--pu));
+}
+
+.stat-popup__corner {
+  position: absolute;
+  width: calc(80 * var(--pu));
+  height: calc(80 * var(--pu));
+  color: var(--sp-gold);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.stat-popup--charm .stat-popup__corner {
+  color: #a8465e;
+}
+
+.stat-popup__corner--tl {
+  top: calc(12 * var(--pu));
+  left: calc(12 * var(--pu));
+}
+
+.stat-popup__corner--tr {
+  top: calc(12 * var(--pu));
+  right: calc(12 * var(--pu));
+  transform: scaleX(-1);
+}
+
+.stat-popup__corner--bl {
+  bottom: calc(12 * var(--pu));
+  left: calc(12 * var(--pu));
+  transform: scaleY(-1);
+}
+
+.stat-popup__corner--br {
+  bottom: calc(12 * var(--pu));
+  right: calc(12 * var(--pu));
+  transform: scale(-1, -1);
+}
+
+.stat-popup__emblem {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: calc(6 * var(--pu));
+}
+
+.stat-popup__emblem-art {
+  width: calc(230 * var(--pu));
+  height: auto;
+  animation: stat-popup-glow 2.4s ease-in-out infinite alternate;
+}
+
+/* 매력: 하트는 솟은 판 안에 */
+.stat-popup--charm .stat-popup__emblem {
+  margin-top: calc(-110 * var(--pu));
+}
+
+.stat-popup--charm .stat-popup__emblem-art {
+  width: calc(130 * var(--pu));
+}
+
+/* 위장도: 가면 위 장식이 판 위로 튀어나옴 */
+.stat-popup--disguise .stat-popup__emblem {
+  margin-top: calc(-78 * var(--pu));
+}
+
+.stat-popup--disguise .stat-popup__emblem-art {
+  width: calc(230 * var(--pu));
+}
+
+.stat-popup__laurel {
+  width: calc(72 * var(--pu));
+  height: auto;
+  margin-bottom: calc(6 * var(--pu));
+}
+
+.stat-popup__laurel--flip {
+  transform: scaleX(-1);
+}
+
+.stat-popup--disguise .stat-popup__laurel {
+  width: calc(52 * var(--pu));
+  margin-bottom: calc(14 * var(--pu));
+}
+
+.stat-popup__heading {
+  display: flex;
+  align-items: center;
+  gap: calc(20 * var(--pu));
+  margin-top: calc(10 * var(--pu));
+}
+
+.stat-popup__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: calc(66 * var(--pu));
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  background: linear-gradient(180deg, #fff6ea 0%, #f2d6b4 55%, #d6a57c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 calc(2 * var(--pu)) calc(3 * var(--pu)) rgba(0, 0, 0, 0.6));
+}
+
+.stat-popup--charm .stat-popup__title {
+  background-image: linear-gradient(180deg, #ffe7c4 0%, #f0b46e 60%, #c9844a 100%);
+}
+
+/* 가운데 마름모가 박힌 가로줄 */
+.stat-popup__rule {
+  position: relative;
+  display: block;
+  width: 90%;
+  height: calc(14 * var(--pu));
+  margin: calc(8 * var(--pu)) 0 calc(14 * var(--pu));
+  background: linear-gradient(90deg, transparent, var(--sp-gold) 20%, var(--sp-gold) 80%, transparent) center / 100% calc(1.5 * var(--pu)) no-repeat;
+}
+
+.stat-popup__rule::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(10 * var(--pu));
+  height: calc(10 * var(--pu));
+  background: #f4d8b8;
+  transform: translate(-50%, -50%) rotate(45deg);
+  box-shadow: 0 0 calc(6 * var(--pu)) rgba(255, 220, 180, 0.7);
+}
+
+.stat-popup__rule--short {
+  width: calc(170 * var(--pu));
+  margin: 0;
+  background: linear-gradient(90deg, transparent, var(--sp-gold)) center / 100% calc(1.5 * var(--pu)) no-repeat;
+}
+
+.stat-popup__rule--short::after {
+  left: auto;
+  right: calc(30 * var(--pu));
+  width: calc(8 * var(--pu));
+  height: calc(8 * var(--pu));
+}
+
+.stat-popup__rule--flip {
+  transform: scaleX(-1);
+}
+
+.stat-popup__text {
+  margin: 0 0 calc(30 * var(--pu));
+  font-family: var(--font-serif);
+  font-size: calc(38 * var(--pu));
+  line-height: 1.55;
+  color: #fbf1ea;
+  text-shadow: 0 calc(2 * var(--pu)) calc(4 * var(--pu)) rgba(0, 0, 0, 0.7);
+  word-break: keep-all;
+}
+
+.stat-popup--charm .stat-popup__text {
+  margin-top: calc(18 * var(--pu));
+}
+
+.stat-popup__actions {
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--pu));
+}
+
+.stat-popup__btn-star {
+  width: calc(26 * var(--pu));
+  height: calc(26 * var(--pu));
+}
+
+.stat-popup__confirm {
+  position: relative;
+  min-width: calc(420 * var(--pu));
+  height: calc(84 * var(--pu));
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: calc(40 * var(--pu));
+  letter-spacing: 0.1em;
+  color: #fff3ec;
+  text-shadow: 0 calc(2 * var(--pu)) calc(3 * var(--pu)) rgba(0, 0, 0, 0.6);
+  background: linear-gradient(180deg, #8a2a4a 0%, #6a1a36 55%, #561229 100%);
+  border: calc(2.5 * var(--pu)) solid var(--sp-gold);
+  border-radius: 999px;
+  box-shadow:
+    inset 0 0 0 calc(5 * var(--pu)) #4a0f24,
+    inset 0 0 0 calc(6.5 * var(--pu)) rgba(227, 180, 140, 0.55),
+    0 calc(4 * var(--pu)) calc(14 * var(--pu)) rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  transition: transform 0.1s, filter 0.15s, box-shadow 0.15s;
+}
+
+.stat-popup__confirm:hover,
+.stat-popup__confirm:focus-visible {
+  outline: none;
+  filter: brightness(1.18);
+  box-shadow:
+    inset 0 0 0 calc(5 * var(--pu)) #4a0f24,
+    inset 0 0 0 calc(6.5 * var(--pu)) rgba(227, 180, 140, 0.8),
+    0 0 calc(22 * var(--pu)) var(--g-glow);
+  transform: translateY(calc(-1 * var(--pu)));
+}
+
+.stat-popup__confirm:active {
+  transform: translateY(calc(1 * var(--pu)));
+  filter: brightness(0.95);
+}
+
+@keyframes stat-popup-glow {
+  from {
+    filter: drop-shadow(0 0 calc(6 * var(--pu)) rgba(255, 190, 220, 0.35));
+  }
+  to {
+    filter: drop-shadow(0 0 calc(16 * var(--pu)) rgba(255, 190, 220, 0.7));
+  }
+}
+
+@keyframes stat-popup-in {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+}
+
 /* 선택지: 화면 가운데 위쪽. 가장 긴 선택지가 한 줄에 들어가도록 너비가 늘어남 (기본 830, 화면보다 넓어지지는 않음) */
 .g-episode__choices {
   position: absolute;
