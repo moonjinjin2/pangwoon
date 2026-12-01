@@ -84,6 +84,18 @@
     font-size: max(12.5px, calc(26 * var(--u)));
   }
 
+  /* 메인 혼잣말: 대화창이 좁아 글자와 안쪽 여백을 줄임 */
+  .main__talk .g-talk {
+    padding: calc(44 * var(--u)) calc(40 * var(--u)) calc(30 * var(--u));
+  }
+
+  .main__talk .g-talk__line {
+    font-size: calc(26 * var(--u));
+    line-height: 1.5;
+    /* 단어 중간에서 줄이 바뀌지 않게 */
+    word-break: keep-all;
+  }
+
   /* 좌우 패널은 글자가 커진 만큼 넓히고, 대화창·진행 버튼은 그 사이 아래로 */
   .main__left,
   .main__right {
