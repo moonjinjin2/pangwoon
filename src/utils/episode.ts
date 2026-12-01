@@ -71,22 +71,34 @@ const STANDINGS: Record<string, string> = Object.fromEntries(
   ).map(([path, url]) => [path.split('/').pop()!.replace('.png', ''), url]),
 );
 
-// 다른 그림보다 크게 보여서 줄여 그리는 스탠딩 (파일 이름: 크기 배율)
+// 스탠딩 그림은 대부분 세로 1644px 안팎의 캔버스에 같은 크기로 그려져 있음
+// 캔버스가 더 길거나 짧은 그림도 캐릭터 크기가 같아 보이게, 그림 세로 픽셀에 비례해서 그림
+const STANDARD_STANDING_HEIGHT = 1644;
+
+// 자동 배율 대신 직접 정한 배율 (파일 이름: 크기 배율). 잘린 위치·포즈 때문에 자동으로는 어색한 그림
 const STANDING_SCALES: Record<string, number> = {
+  // EP1 민지는 원래 머리가 크게 그려져 있어서 작게 보이던 35(캔버스가 긴 그림)를 기준으로 맞춤
+  '01_23_33': 0.9,
+  '01_23_35': 0.95,
   '02_23_37': 1,
-  '06_23_33': 0.9,
-  '06_23_37': 0.9,
+  // EP2 시영(드레스)은 캔버스 안에 캐릭터가 크게(허벅지까지 꽉 차게) 그려져 있어서 교복 그림 크기에 맞춤
+  '02_22_31': 0.95,
+  '02_22_32': 0.95,
+  '02_22_34': 0.95,
+  '02_22_37': 0.95,
+  '03_23_37': 1,
   '07_23_37': 0.9,
-  '08_23_33': 0.9,
-  '08_23_34': 0.9,
+  '08_23_32': 1,
+  '08_23_33': 1,
 };
 const STANDING_SCALE_BY_URL: Record<string, number> = Object.fromEntries(
   Object.entries(STANDING_SCALES).flatMap(([name, scale]) => (STANDINGS[name] ? [[STANDINGS[name], scale]] : [])),
 );
 
-// 이 스탠딩 그림의 크기 배율 (보통은 1)
-export function portraitScale(url: string) {
-  return STANDING_SCALE_BY_URL[url] ?? 1;
+// 이 스탠딩 그림의 크기 배율 (기본 캔버스면 1, 길면 1보다 크고 짧으면 작음)
+// naturalHeight: 그림의 실제 세로 픽셀 (아직 불러오기 전이면 없음 → 1)
+export function portraitScale(url: string, naturalHeight?: number) {
+  return STANDING_SCALE_BY_URL[url] ?? (naturalHeight ? naturalHeight / STANDARD_STANDING_HEIGHT : 1);
 }
 
 const CHARACTER_NUMBERS: Record<Speaker, number> = { emily: 21, siyeong: 22, minji: 23, player: 24 };
@@ -165,6 +177,8 @@ const CGS: Record<string, string> = Object.fromEntries(
 );
 // 예: cg('02_49')
 const cg = (name: string) => CGS[name];
+// 위험도 100 배드엔딩 일러스트 (히로인과 상관없이 이 그림으로 고정)
+const BAD_EXPOSED_CG = 'BAD_02_위험도100';
 
 export type Affection = Record<Heroine, number>;
 
@@ -210,6 +224,9 @@ export interface EpisodeLine {
   stage?: Speaker[];
   // 있으면 이 대사 동안 히로인 이미지를 검은 실루엣으로 보여줌 (예: 뒤돌아보기 전이라 아직 모습이 안 보임)
   silhouette?: boolean;
+  // 있으면 이 대사부터 그 캐릭터의 스탠딩 의상을 에피소드 의상 대신 이 의상으로 (null이면 다시 에피소드 의상)
+  // 예: 옷을 갈아입기 전에는 { minji: '01' } (동복)
+  wear?: Partial<Record<Speaker, Outfit | null>>;
   // 대사창 대신 화면 효과로 보여줌 ('system-error': 대사마다 붉은 오류 창을 새로 띄움)
   effect?: 'system-error';
   // 있으면 이 대사 동안 배경을 어둡게 함 (poster가 있으면 자동으로 어두워짐)
@@ -520,7 +537,7 @@ const MINJI_ROUTE = withBadEnding(
     { text: '민지가 숨을 들이마셨다. 나를 보던 눈빛이 점점 달라졌다.' },
     { speaker: 'player', text: '민지야, 잠깐만…….' },
     { speaker: 'minji', text: '……너무…… 맛있는 냄새가 나……', expression: 'crave', voice: 'ep7/민지/밈지64' },
-    { text: '민지는 나를 붙잡은 손을 놓지 못했다. 내가 몸을 빼려 했지만 이미 늦었다.', cg: cg('09_93') },
+    { text: '민지는 나를 붙잡은 손을 놓지 못했다. 내가 몸을 빼려 했지만 이미 늦었다.', cg: cg(BAD_EXPOSED_CG) },
     { text: '결국 나는 민지에게 인간의 피를 빼앗긴 채 쓰러졌다.', hidePortrait: true },
     { name: 'BAD END', text: '참지 못한 식욕' },
   ],
@@ -726,7 +743,7 @@ const EMILY_ROUTE = withBadEnding(
     { text: '에밀리의 시선이 내 손에 고정됐다. 가까이 다가온 얼굴에서 평소의 여유가 사라져 있었다.' },
     { speaker: 'player', text: '에밀리, 잠깐만…….' },
     { speaker: 'emily', text: '물러나…… 아니, 잠깐…….', expression: 'surprised', voice: 'ep7/에밀리/에밀리55' },
-    { text: '에밀리는 내 손을 놓으려 했지만 짙어진 피 냄새를 견디지 못했다.', cg: cg('09_94') },
+    { text: '에밀리는 내 손을 놓으려 했지만 짙어진 피 냄새를 견디지 못했다.', cg: cg(BAD_EXPOSED_CG) },
     { text: '그날 밤, 나는 정원에서 정체를 들킨 채 목숨을 잃었다.', hidePortrait: true },
     { name: 'BAD END', text: '장미 아래의 인간' },
   ],
@@ -852,7 +869,7 @@ const SIYEONG_ROUTE = withBadEnding(
   // 시영 루트 배드엔딩. 멈추지 못한 충동
   [
     { speaker: 'siyeong', text: '하영아…… 도망가…….', expression: 'crave', voice: 'ep7/시영/시영27' },
-    { text: '시영이는 나를 놓으려고 했지만 짙어진 피 냄새에 다시 내 팔을 붙잡았다.', cg: cg('09_95') },
+    { text: '시영이는 나를 놓으려고 했지만 짙어진 피 냄새에 다시 내 팔을 붙잡았다.', cg: cg(BAD_EXPOSED_CG) },
     { speaker: 'player', text: '시영아, 제발……!' },
     { speaker: 'siyeong', text: '미안해…… 이번에도 멈출 수가 없어…….', expression: 'crave', voice: 'ep7/시영/시영28' },
     { text: '시영이를 밀어내려 했지만 몸에 힘이 풀렸다. 그날 밤, 나는 옥상에서 피를 빼앗기고 목숨을 잃었다.', hidePortrait: true },
@@ -1089,7 +1106,7 @@ const MINJI_ROUTE_12 = withBadEnding(
   // 민지 루트 배드엔딩. 놓치고 만 약속
   [
     { speaker: 'minji', text: '하영아…… 잠깐 떨어져. 네 냄새가 너무 강해.', expression: 'less', voice: 'ep8/민지/민지69' },
-    { text: '민지는 뒤로 물러나려 했지만 끝내 충동을 이기지 못했다. 그날 밤 나는 민지에게 피를 빼앗기고 쓰러졌다.', hidePortrait: true, cg: cg('09_93') },
+    { text: '민지는 뒤로 물러나려 했지만 끝내 충동을 이기지 못했다. 그날 밤 나는 민지에게 피를 빼앗기고 쓰러졌다.', hidePortrait: true, cg: cg(BAD_EXPOSED_CG) },
     { name: 'BAD END', text: '놓치고 만 약속' },
   ],
 );
@@ -1278,7 +1295,7 @@ const EMILY_ROUTE_12 = withBadEnding(
   // 에밀리 루트 배드엔딩. 전하지 못한 대답
   [
     { speaker: 'emily', text: '물러나…… 지금은 네 향을 견딜 수가 없어.', expression: 'sad', voice: 'ep8/에밀리/에밀리64' },
-    { text: '에밀리는 내게서 물러나려 했지만 짙어진 피 냄새에 이성을 잃었다. 나는 정원에서 목숨을 잃었다.', hidePortrait: true, cg: cg('09_94') },
+    { text: '에밀리는 내게서 물러나려 했지만 짙어진 피 냄새에 이성을 잃었다. 나는 정원에서 목숨을 잃었다.', hidePortrait: true, cg: cg(BAD_EXPOSED_CG) },
     { name: 'BAD END', text: '전하지 못한 대답' },
   ],
 );
@@ -1460,7 +1477,7 @@ const SIYEONG_ROUTE_12 = withBadEnding(
   // 시영 루트 배드엔딩. 멈추지 못한 손
   [
     { speaker: 'siyeong', text: '안 돼…… 나 또 너를…….', expression: 'sad', voice: 'ep8/시영/시영55' },
-    { text: '시영이는 나에게서 물러나려 했지만 피 냄새 앞에서 끝내 멈추지 못했다. 그날 밤 나는 시영이에게 목숨을 잃었다.', hidePortrait: true, cg: cg('09_95') },
+    { text: '시영이는 나에게서 물러나려 했지만 피 냄새 앞에서 끝내 멈추지 못했다. 그날 밤 나는 시영이에게 목숨을 잃었다.', hidePortrait: true, cg: cg(BAD_EXPOSED_CG) },
     { name: 'BAD END', text: '멈추지 못한 손' },
   ],
 );
@@ -1909,7 +1926,7 @@ const EPISODES: Record<number, Episode> = {
       { speaker: 'minji', text: '음, 너 옆에 앉으니까 이제 확실해졌다. 너 옆에 있으면 좀 오싹오싹하고 흥분되는 게…', expression: 'crave', voice: 'ep3/민지/민지4' },
       { speaker: 'player', text: '흥분되는 게…?' },
       { text: '약간 눈이 돌아 있는 듯한 모습으로 나를 바라봐서 들키는 건가 무서웠다.' },
-      { speaker: 'minji', text: '나 아무래도 너 좋아하나봐ㅋㅋ 너 나랑 사귈래?', expression: 'bigsmile', voice: 'ep3/민지/민지5', cg: cg('03_53') },
+      { speaker: 'minji', text: '너를 좋아하는 거 같아. 너 나랑 사귀자.', expression: 'bigsmile', voice: 'ep3/민지/민지5', cg: cg('03_53') },
       { text: '…응? 너무 뜬금없이 고백을 받아 그냥 벙지게 되었다.' },
       { text: '뭔가 그동안 살 생각만 하니까 예쁘다고 생각이 들지 않았는데, 송민지는 귀여우면서 예뻐서 나도 모르게 볼이 빨개졌다.' },
       // 위험 상황 ② 민지의 고백 + 선택지 1. 민지의 갑작스러운 고백
@@ -1971,8 +1988,8 @@ const EPISODES: Record<number, Episode> = {
       { text: '그 바람에 시영이 들고 있던 포도주 잔이 기울었다. 붉은 포도주가 에밀리의 흰 셔츠 위로 쏟아졌다.', cg: cg('03_54') },
       { speaker: 'emily', text: '…이게 뭐하는 짓이야?!', expression: 'angry', voice: 'ep3/에밀리/에밀리7' },
       { speaker: 'siyeong', text: '앗… 죄, 죄송해요!', expression: 'surprised', voice: 'ep3/시영/시영3' },
-      { text: '젖은 흰 셔츠 너머로 에밀리가 입은 검은색 브래지어의 윤곽이 비쳤다.' },
-      { text: '에밀리는 자기 옷을 내려다보더니 얼굴이 빨개져서 급하게 팔로 몸을 가렸다.' },
+      { text: '밀쳐진 에밀리가 휘청이며 뒤로 넘어지는 순간, 치마가 훌렁 젖혀졌다. 그 아래로 연분홍빛 레이스 속옷이 그대로 드러났다.' },
+      { text: '에밀리는 그제야 자기 모습을 깨닫고 얼굴이 새빨개져서 급하게 치마를 끌어내렸다.' },
       { speaker: 'emily', text: '꺄악! 야, 다들 저리 좀 돌아봐!', expression: 'special', voice: 'ep3/에밀리/에밀리8', stage: ['emily'] },
       { text: '아니, 이런 상황에서 왜 하필 내 쪽을 보는 거야. 나도 모르게 얼굴이 뜨거워지고 심장이 빠르게 뛰었다.', risk: { amount: 30, kind: 'excite' } },
       // 선택지 2. 당황한 에밀리에게 (위험 상황 ③, 위험도 100에 닿으면 즉시 배드엔딩)
@@ -2332,7 +2349,8 @@ const EPISODES: Record<number, Episode> = {
     icon: '📚',
     outfit: '05',
     lines: [
-      { speaker: 'player', text: '(1학기는 생존에 신경을 쓰다보니 성적이 너무 망했어. 공부를 하긴 해야겠지……)', background: studyroomBg },
+      // 시영이는 머리를 묶기 전까지 동복(01)
+      { speaker: 'player', text: '(1학기는 생존에 신경을 쓰다보니 성적이 너무 망했어. 공부를 하긴 해야겠지……)', background: studyroomBg, wear: { siyeong: '01' } },
       { text: '얼떨결에 그 멤버로 도서관에서 공부하게 되었다……' },
       { speaker: 'siyeong', text: '어떤 게 궁금해? 다 물어봐. 내가 다…… 모두…… 다 알려 줄게…… ㅎ.', expression: 'special', stage: ['siyeong'], voice: 'ep5/시영/시영1' },
       { speaker: 'siyeong', text: '나에 대한 것도……ㅎ', expression: 'special', voice: 'ep5/시영/시영2' },
@@ -2344,7 +2362,7 @@ const EPISODES: Record<number, Episode> = {
       { speaker: 'siyeong', text: '응. 다음에 사진 보여 줄게. 나를 보면 먼저 다가오는 게 정말 귀여워.', expression: 'smile', voice: 'ep5/시영/시영4' },
       { text: '시영이는 내 옆으로 의자를 끌고 오더니 갑자기 머리끈을 꺼냈다.' },
       { speaker: 'siyeong', text: '으으… 아… 머리가 자꾸 내려와서… 머리 좀… 묶어야 겠다…', expression: 'special', voice: 'ep5/시영/시영5' },
-      { text: '아니, 머리 묶는데 왜 이상한 소리를 내는 거야. 시영이는 일부러 내 쪽을 힐끔 보면서 머리를 천천히 묶었다.', cg: cg('05_60') },
+      { text: '아니, 머리 묶는데 왜 이상한 소리를 내는 거야. 시영이는 일부러 내 쪽을 힐끔 보면서 머리를 천천히 묶었다.', cg: cg('05_60'), wear: { siyeong: null } },
       { text: '머리를 묶으니 목덜미가 보였다. 괜히 시선을 어디에 둬야 할지 모르겠고 심장이 조금씩 빨리 뛰는 것 같았다.', risk: { amount: 30, kind: 'excite' } },
       // 선택지 1. 시영의 묶은 머리 (흥분 위험 ①, 생존 시 호감도 적용)
       {
@@ -2562,7 +2580,8 @@ const EPISODES: Record<number, Episode> = {
     background: maidCafeBg,
     lines: [
       // 고수익 아르바이트
-      { text: '인간 사회 적응 실습으로 인간 세상에 온 첫날이었다.' },
+      // 탈의실에서 갈아입기 전까지는 동복(01)
+      { text: '인간 사회 적응 실습으로 인간 세상에 온 첫날이었다.', wear: { minji: '01', siyeong: '01', emily: '01' } },
       { text: '네 사람은 생활비를 벌기 위해 밤에 할 수 있는 아르바이트를 찾던 중, 민지가 발견한 공고 앞에 모여 있었다.' },
       { name: 'SYSTEM', text: '「야간 메이드카페 단기 아르바이트 모집」 일주일 근무 / 높은 시급 / 식사 제공' },
       { speaker: 'minji', text: '야, 여기봐. 다른 가게보다 돈을 더 많이 주는데?', expression: 'bigsmile', voice: 'ep6/민지/민지1' },
@@ -2574,7 +2593,7 @@ const EPISODES: Record<number, Episode> = {
       { speaker: 'emily', text: '자, 잠깐. 누가 안 간다고 했니?', expression: 'special', voice: 'ep6/에밀리/에밀리3' },
       { speaker: 'siyeong', text: '저는… 하영이가 가면 갈래요.', expression: 'shy_smile', stage: ['minji', 'siyeong', 'emily'], voice: 'ep6/시영/시영1' },
       { text: '결국 네 사람은 함께 메이드카페를 찾아갔고, 일손이 필요했던 점장은 그날 밤부터 일해 볼 수 있겠냐고 물었다.' },
-      { text: '나는 집사복을, 세 사람은 메이드복을 받아 들고 탈의실로 들어갔다.', hidePortrait: true },
+      { text: '나는 집사복을, 세 사람은 메이드복을 받아 들고 탈의실로 들어갔다.', hidePortrait: true, wear: { minji: null, siyeong: null, emily: null } },
 
       // 메이드복을 입은 세 사람
       { text: '먼저 나온 건 민지였다. 짧은 프릴이 달린 앞치마를 정리하던 민지가 나를 보더니 한 바퀴 돌아 보였다.' },
@@ -3022,6 +3041,13 @@ export function getEpisodeCgs(episode: Episode): string[] {
   };
   collect(episode.lines);
   return [...new Set(cgs)];
+}
+
+// 실제로 본 일러스트 기록이 없는 예전 세이브용: 고른 선택지대로 이어 붙인 대사 중
+// 조건(호감도·12월 상대)을 만족하는 대사의 일러스트만 (호감도 조건은 지금 호감도로 짐작)
+export function guessSeenCgs(episode: Episode, picks: number[], affection: Affection): string[] {
+  const lines = getReplayLines(episode.lines, picks).filter((l) => !l.when || l.when(affection));
+  return [...new Set(lines.flatMap((l) => (l.cg ? [l.cg] : [])))];
 }
 
 // 에피소드에서 히로인별로 오른 호감도 (고른 선택지 기준, 기록이 없으면 첫 번째 선택지. 매력 보너스는 빼고 원래 수치로)

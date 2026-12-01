@@ -27,7 +27,7 @@ import { ACTIVITIES, getLockedWeek, getWeekCost, getWeekResult, rollDays, type E
 import type { Item } from '../utils/gacha';
 import { HEROINES, PLAYER_NAME, getEpisode, hasMainEpisode, type Affection, type Heroine } from '../utils/episode';
 import { getWeekIndex, isEpisodeDay } from '../utils/gameDate';
-import { DEFAULT_TEXT_SPEED, PROGRESS_KEYS, SETTINGS_KEYS, canRevive, getCheckpointDate, getNextEpisodeNumber, saveCheckpoint, markCollected, saveChoices, saveEpisodeAffection, useStoredState } from '../utils/storage';
+import { DEFAULT_TEXT_SPEED, PROGRESS_KEYS, SETTINGS_KEYS, canRevive, getCheckpointDate, getNextEpisodeNumber, saveCheckpoint, markCollected, saveChoices, saveEpisodeAffection, saveSeenCgs, useStoredState } from '../utils/storage';
 
 interface Props {
   gameDate: string;
@@ -123,9 +123,10 @@ export default function MainPage({ gameDate, onExit, onGameOver, onRevive, onPro
   };
 
   // 에피소드를 끝까지 보면 컬렉션에 기록하고 선택지 호감도를 반영
-  const completeEpisode = (number: number, id: string, changes: Partial<Affection>, picks?: number[]) => {
+  const completeEpisode = (number: number, id: string, changes: Partial<Affection>, picks?: number[], cgs?: string[]) => {
     markCollected(number, id, gameDate);
     if (picks) saveChoices(id, picks);
+    if (cgs) saveSeenCgs(id, cgs);
     saveEpisodeAffection(id, changes);
     setAffection((prev) => {
       const next = { ...prev };
@@ -137,8 +138,8 @@ export default function MainPage({ gameDate, onExit, onGameOver, onRevive, onPro
   };
 
   // 말일 에피소드가 끝나면 선택지 스탯 변화를 반영하고 다음 달로
-  const finishEpisode = (changes: Partial<Affection>, picks?: number[], statChanges?: Effect) => {
-    completeEpisode(getNextEpisodeNumber(), getEpisode(month).id, changes, picks);
+  const finishEpisode = (changes: Partial<Affection>, picks?: number[], statChanges?: Effect, cgs?: string[]) => {
+    completeEpisode(getNextEpisodeNumber(), getEpisode(month).id, changes, picks, cgs);
     if (statChanges) applyEffect(statChanges);
     setPlaying(false);
     onProceed?.();

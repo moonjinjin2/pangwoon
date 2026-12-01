@@ -324,8 +324,33 @@ body {
   transition: opacity 0.2s;
 }
 
+.intro-video__mute {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  color: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.intro-video__mute .icon {
+  width: 22px;
+  height: 22px;
+}
+
 .intro-video__skip:hover,
-.intro-video__skip:focus-visible {
+.intro-video__skip:focus-visible,
+.intro-video__mute:hover,
+.intro-video__mute:focus-visible {
   opacity: 1;
 }
 
@@ -1347,6 +1372,9 @@ body {
     filter 0.25s ease-out;
   /* 대화 중에 새로 무대에 서는 캐릭터도 페이드인 */
   animation: episode-character-in 0.25s ease-out;
+  /* 스탠딩마다 따로 합성 레이어로 올려서, 표정이 바뀔 때 큰 PNG를 다시 줄여 그리지 않고 GPU가 그림만 갈아 끼우게 함
+     (사파리는 레이어가 없으면 표정이 바뀔 때마다 무대 전체를 다시 그리느라 버벅거림) */
+  will-change: transform, opacity;
 }
 
 @keyframes episode-character-in {

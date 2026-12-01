@@ -17,6 +17,8 @@ export const PROGRESS_KEYS = {
   // 에피소드 id → 그 에피소드에서 실제로 오른 호감도 (앨범 대표 히로인)
   episodeAffection: 'episodeAffection',
   seenDates: 'seenDates',
+  // 에피소드 id → 끝까지 봤을 때 실제로 화면에 나온 일러스트(CG) (일러스트 앨범)
+  seenCgs: 'seenCgs',
   dangerWarned: 'dangerWarned',
   exposed: 'exposed',
   // 메인 화면 가이드를 아직 안 봤음 (오프닝 영상 전에 true로 저장)
@@ -148,7 +150,27 @@ export function loadJSON<T>(key: string, fallback: T): T {
 export type Collection = Record<string, string>;
 
 export function loadCollection() {
-  return loadJSON<Collection>(PROGRESS_KEYS.collection, {});
+  return normalizeCollection(loadJSON<Collection>(PROGRESS_KEYS.collection, {}), loadSeenDates()).collection;
+}
+
+// 같은 에피소드가 여러 회차로 기록된 경우(같은 달을 다시 본 예전 기록 등) 가장 최근 회차 하나만 남기고
+// 회차 번호를 본 순서대로 다시 매김 (#0 프롤로그는 그대로). 본 날짜도 새 번호에 맞춰 옮김
+export function normalizeCollection(collection: Collection, seen: Record<string, string>) {
+  const sorted = Object.entries(collection)
+    .map(([key, id]) => ({ number: Number(key), id }))
+    .sort((a, b) => a.number - b.number);
+  const latest = new Map<string, number>();
+  for (const { number, id } of sorted) latest.set(id, number);
+  const next: Collection = {};
+  const nextSeen: Record<string, string> = {};
+  let count = 0;
+  for (const { number, id } of sorted) {
+    if (latest.get(id) !== number) continue;
+    const renumbered = number === 0 ? 0 : ++count;
+    next[renumbered] = id;
+    if (seen[number]) nextSeen[renumbered] = seen[number];
+  }
+  return { collection: next, seen: nextSeen };
 }
 
 // 다음에 볼 에피소드의 회차 번호 (프롤로그 #0 다음부터 본 순서대로)
@@ -168,9 +190,13 @@ export function isCollected(id: string) {
 }
 
 // 끝까지 본 에피소드를 그 회차 번호로 컬렉션에 기록 (본 게임 날짜도 함께)
+// 이미 본 에피소드를 다시 끝내면 새 회차를 만들지 않고 원래 회차를 덮어씀 (한 달에 한 에피소드만 남게)
 export function markCollected(number: number, id: string, date: string) {
-  save(PROGRESS_KEYS.collection, JSON.stringify({ ...loadCollection(), [number]: id }));
-  save(PROGRESS_KEYS.seenDates, JSON.stringify({ ...loadSeenDates(), [number]: date }));
+  // 예전 기록을 먼저 정리해야 number(정리된 기준의 다음 회차)가 다른 에피소드를 덮지 않음
+  const prev = normalizeCollection(loadJSON<Collection>(PROGRESS_KEYS.collection, {}), loadSeenDates());
+  const { collection, seen } = normalizeCollection({ ...prev.collection, [number]: id }, { ...prev.seen, [number]: date });
+  save(PROGRESS_KEYS.collection, JSON.stringify(collection));
+  save(PROGRESS_KEYS.seenDates, JSON.stringify(seen));
 }
 
 // 회차 번호 → 그 에피소드를 본 게임 날짜 ('YYYY-MM-DD', 앨범·데이트 기록에 시기로 표시)
@@ -201,6 +227,15 @@ export function saveEpisodeAffection(id: string, gained: Partial<Affection>) {
     PROGRESS_KEYS.episodeAffection,
     JSON.stringify({ ...loadJSON<EpisodeAffectionRecord>(PROGRESS_KEYS.episodeAffection, {}), [id]: gained }),
   );
+}
+
+// 에피소드 id → 실제로 본 일러스트 (기록이 생기기 전에 본 에피소드는 undefined)
+export function loadSeenCgs(id: string): string[] | undefined {
+  return loadJSON<Record<string, string[]>>(PROGRESS_KEYS.seenCgs, {})[id];
+}
+
+export function saveSeenCgs(id: string, cgs: string[]) {
+  save(PROGRESS_KEYS.seenCgs, JSON.stringify({ ...loadJSON<Record<string, string[]>>(PROGRESS_KEYS.seenCgs, {}), [id]: cgs }));
 }
 
 // 같은 키를 쓰는 다른 화면(예: 메인 화면과 에피소드 화면의 설정)에 바뀐 값을 알리는 이벤트

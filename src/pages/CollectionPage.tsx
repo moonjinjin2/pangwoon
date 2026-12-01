@@ -13,15 +13,17 @@ import {
   READY_BACKGROUNDS,
   PLAYER_NAME,
   SPEAKERS,
-  MAIN_EPISODE_MONTHS,
-  getEpisodeCgs,
-  getMainEpisode,
   getMainSpeaker,
   getReplayLines,
+  getMainEpisode,
+  getEpisodeCgs,
+  MAIN_EPISODE_MONTHS,
+  guessSeenCgs,
   portraitImage,
+  type Affection,
   type Episode,
 } from '../utils/episode';
-import { PROGRESS_KEYS, loadChoices, loadEpisodeAffection, loadSeenDates, useStoredState, type Collection } from '../utils/storage';
+import { PROGRESS_KEYS, loadChoices, loadEpisodeAffection, loadJSON, loadSeenCgs, loadSeenDates, normalizeCollection, useStoredState, type Collection } from '../utils/storage';
 
 // 에피소드의 대표 배경: 지정된 에피소드 배경, 없으면 대사가 가장 많이 나오는 배경
 // 에피소드 장면처럼 아직 준비 안 된 배경은 school.jpg로
@@ -122,16 +124,18 @@ function LockedCg() {
   );
 }
 
-// CG 모아보기: 메인 에피소드(달)별로 묶어 보여주고, 아직 안 본 에피소드의 CG는 잠가 둠 
-function CgGallery({ collectedIds, onView }: { collectedIds: Set<string>; onView: (cg: string, episode: Episode) => void }) {
+// CG 모아보기: 메인 에피소드(달)별로 묶어 보여주고, 아직 안 본 CG는 잠가 둠
+// unlocked: 이번 게임에서 실제로 본 일러스트
+function CgGallery({ unlocked, onView }: { unlocked: Set<string>; onView: (cg: string, episode: Episode) => void }) {
   const groups = MAIN_EPISODE_MONTHS.map((month) => {
     const episode = getMainEpisode(month);
-    const cgs = episode ? getEpisodeCgs(episode) : [];
-    const open = !!episode && collectedIds.has(episode.id);
-    return { month, episode, cgs: open ? cgs : [], slots: Math.max(cgs.length, CGS_PER_EPISODE) };
+    const all = episode ? getEpisodeCgs(episode) : [];
+    // 실제로 본 일러스트만 (11·12월처럼 루트가 갈리면 고른 루트의 일러스트만 열림)
+    const cgs = all.filter((c) => unlocked.has(c));
+    return { month, episode, cgs, slots: Math.max(all.length, CGS_PER_EPISODE) };
   });
   const total = groups.reduce((sum, g) => sum + g.slots, 0);
-  const unlocked = groups.reduce((sum, g) => sum + g.cgs.length, 0);
+  const unlockedCount = groups.reduce((sum, g) => sum + g.cgs.length, 0);
 
   return (
     <section className="album__list album__gallery">
@@ -141,7 +145,7 @@ function CgGallery({ collectedIds, onView }: { collectedIds: Set<string>; onView
           Illustrations
         </h3>
         <span className="album__count">
-          모은 일러스트 {unlocked} / {total}
+          모은 일러스트 {unlockedCount} / {total}
         </span>
       </div>
       <div className="album__scroll">
@@ -185,8 +189,8 @@ export default function CollectionPage({ onClose }: Props) {
   const [viewingCg, setViewingCg] = useState<{ cg: string; episode: Episode } | null>(null);
 
   // 예전 저장 기록에 남은 프롤로그(#0)는 대본이 없어 아래에서 목록에 들어가지 않음
-  const collected: Collection = stored;
-  const seen = loadSeenDates();
+  // 같은 에피소드가 여러 회차로 남은 예전 기록은 가장 최근 것 하나만 보여줌
+  const { collection: collected, seen } = normalizeCollection(stored, loadSeenDates());
   const entries: Entry[] = Object.entries(collected)
     .map(([key, id]) => ({ number: Number(key), episode: EPISODE_CATALOG.find((e) => e.id === id) }))
     .filter((e): e is { number: number; episode: Episode } => !!e.episode)
@@ -196,8 +200,16 @@ export default function CollectionPage({ onClose }: Props) {
     .map((entry, i, list) => ({ ...entry, month: entry.month ?? nearestMonth(list, i) }));
 
   const current = entries.find((e) => e.number === selected) ?? entries[0];
-  // 본 에피소드 (데이트 포함)
-  const collectedIds = new Set(Object.values(collected));
+  // 이번 게임에서 실제로 본 일러스트 (기록이 없는 예전 세이브는 고른 선택지로 짐작)
+  const [unlockedCgs] = useState(() => {
+    const affection = loadJSON<Affection>(PROGRESS_KEYS.affection, { minji: 0, siyeong: 0, emily: 0 });
+    return new Set(
+      Object.values(collected).flatMap((id) => {
+        const episode = EPISODE_CATALOG.find((e) => e.id === id);
+        return episode ? loadSeenCgs(id) ?? guessSeenCgs(episode, loadChoices(id) ?? [], affection) : [];
+      }),
+    );
+  });
 
   useEffect(() => {
     // 다시 보기 중에는 ESC가 에피소드 스킵이므로, 창이 떠 있을 때는 앨범이 같이 닫히지 않게 함
@@ -241,7 +253,7 @@ export default function CollectionPage({ onClose }: Props) {
 
         {tab === 'cg' ? (
           <div className="album__body album__body--single">
-            <CgGallery collectedIds={collectedIds} onView={(cg, episode) => setViewingCg({ cg, episode })} />
+            <CgGallery unlocked={unlockedCgs} onView={(cg, episode) => setViewingCg({ cg, episode })} />
           </div>
         ) : (
           <div className="album__body">

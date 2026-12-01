@@ -3,6 +3,7 @@ import backgroundImg from '../img/background/intro.png';
 import Backdrop from '../components/Backdrop';
 import ChoiceButton from '../components/ui/ChoiceButton';
 import petalVideo from '../img/fall_pental.mp4';
+import { useDefaultSfxVolume } from '../utils/sfx';
 
 const PETAL_VIDEO_START = 5; // 벚꽃 영상 시작 지점(초)
 
@@ -15,6 +16,9 @@ interface Props {
 }
 
 export default function StartPage({ onNewGame, onContinue, revive }: Props) {
+  // 시작 화면에서는 음량을 조절할 수 없으므로 버튼 클릭 소리는 기본 설정값으로
+  useDefaultSfxVolume();
+
   // 저장된 게임이 있는데 새로 시작하려 하면 진행 상황이 지워진다고 한 번 더 확인
   const [confirming, setConfirming] = useState(false);
   // 이어할 게임이 있으면 이어하기를 먼저 강조

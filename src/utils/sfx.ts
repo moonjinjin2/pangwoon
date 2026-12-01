@@ -65,8 +65,22 @@ function soundUrl(sound: Sound) {
 
 export const DEFAULT_SFX_VOLUME = 70;
 
+// 음량을 조절할 수 없는 화면(시작 화면)이 떠 있는 동안은 저장된 설정 대신 기본값을 씀
+let defaultVolumeScreens = 0;
+
+// 이 화면이 떠 있는 동안 효과음을 기본 음량으로 재생
+export function useDefaultSfxVolume() {
+  useEffect(() => {
+    defaultVolumeScreens++;
+    return () => {
+      defaultVolumeScreens--;
+    };
+  }, []);
+}
+
 // 설정의 효과음 음량 (0~1)
 function sfxVolume() {
+  if (defaultVolumeScreens > 0) return DEFAULT_SFX_VOLUME / 100;
   const raw = load(SETTINGS_KEYS.sfxVolume);
   const value = raw === null ? DEFAULT_SFX_VOLUME : Number(raw);
   return Number.isFinite(value) ? Math.min(Math.max(value, 0), 100) / 100 : DEFAULT_SFX_VOLUME / 100;

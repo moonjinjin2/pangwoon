@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import StatPopupView, { type StatPopupKind } from './StatPopup';
 import schoolImg from '../img/background/school.jpg';
 import SettingsModal from './SettingsModal';
@@ -10,9 +10,10 @@ import Panel from './ui/Panel';
 import ProgressBar from './ui/ProgressBar';
 import TalkBox from './ui/TalkBox';
 import { INITIAL_STATS, type StatKey, type Stats } from './StatsBox';
-import { HEROINES, PLAYER_NAME, READY_BACKGROUNDS, SPEAKERS, portraitImage, portraitScale, outfitImages, getEpisodeCgs, getReplayLines, hasRisk, type Affection, type Choice, type Episode, type EpisodeLine, type Expression, type Heroine, type Poster, type Speaker } from '../utils/episode';
+import { HEROINES, PLAYER_NAME, READY_BACKGROUNDS, SPEAKERS, portraitImage, portraitScale, outfitImages, getEpisodeCgs, getReplayLines, hasRisk, type Affection, type Choice, type Episode, type EpisodeLine, type Expression, type Heroine, type Outfit, type Poster, type Speaker } from '../utils/episode';
 import { RISK_LIMIT, boostAffection, rollRisk } from '../utils/storyStats';
 import { voiceUrl } from '../utils/voice';
+import { getMonth } from '../utils/gameDate';
 import { warmImage } from '../utils/preload';
 import { loadSound, playUrl, type Playback } from '../utils/audio';
 import { DEFAULT_TEXT_SPEED, SETTINGS_KEYS, TEXT_SPEEDS, useStoredState } from '../utils/storage';
@@ -70,8 +71,8 @@ interface Props {
   showPlayer?: boolean;
   // 컬렉션에서 다시 볼 때 그때 고른 선택지 번호들 (선택지 대신 고른 대사가 바로 나오고, 호감도는 바뀌지 않음)
   replay?: number[];
-  // 이번 에피소드에서 선택지로 바뀐 호감도 합계, 고른 선택지 번호들, 선택지로 바뀐 스탯 합계
-  onDone: (affection: Partial<Affection>, picks?: number[], stats?: Partial<Record<StatKey, number>>) => void;
+  // 이번 에피소드에서 선택지로 바뀐 호감도 합계, 고른 선택지 번호들, 선택지로 바뀐 스탯 합계, 실제로 나온 일러스트
+  onDone: (affection: Partial<Affection>, picks?: number[], stats?: Partial<Record<StatKey, number>>, cgs?: string[]) => void;
   // 설정의 게임 종료 (넘기지 않으면 설정 창에 게임 종료 버튼이 없음)
   onExit?: () => void;
   // 다시 보기 도중 설정에서 끝내고 나감 (넘기지 않으면 버튼이 없음)
@@ -86,6 +87,8 @@ interface Props {
 
 // 스탠딩 그림 비율 (가로 / 세로), 에피소드를 다시 열어도 바로 쓰게 모듈에 보관
 const PORTRAIT_RATIOS = new Map<string, number>();
+// 스탠딩 그림의 실제 세로 픽셀 (크기 배율 계산에 씀, 비율과 같이 기록)
+const PORTRAIT_PIXEL_HEIGHTS = new Map<string, number>();
 
 // 스탠딩 높이 (.episode__character의 height와 같아야 함)
 const PORTRAIT_HEIGHT = 'min(92vh, 120vw)';
@@ -97,12 +100,25 @@ function portraitLeft(position: number, ratio?: number, scale = 1) {
   return `clamp(calc(${half}), ${position}%, calc(100% - ${half}))`;
 }
 
+// 무대에서 빠진 캐릭터가 서서히 사라지는 시간 (.episode__character의 opacity 전환 0.25s보다 조금 길게)
+const CAST_LEAVE_MS = 300;
+
+// 무대에 선 캐릭터 한 명
+interface CastEntry {
+  s: Speaker;
+  src: string;
+  // 무대 위치 (화면 너비 %)
+  position: number;
+  className: string;
+}
+
 // 무대 위치가 바뀔 때 비켜서는 시간 (.episode__character--moving의 left 전환 시간과 같게)
 const MOVE_MS = 350;
 
 // 히로인 스탠딩 한 명
-// 표정이 바뀌면 새 그림의 디코딩이 끝난 뒤에 바꿔서, 큰 PNG를 그리는 순간 디코딩하느라 화면이 멈칫하지 않게 함 (그동안은 이전 표정 유지)
-// 그림 요소는 바꾸지 않고 이미지 주소만 바꿔서, 포즈가 바뀌어도 다시 페이드인하며 깜박이지 않음
+// 그림 요소 두 장을 겹쳐 두고, 표정이 바뀌면 숨겨 둔 뒤쪽 요소에 새 그림을 넣어 그 요소의 디코딩이 끝난 뒤에 앞뒤를 바꿈
+// 보이는 그림의 주소를 바로 바꾸면 사파리는 큰 PNG를 다시 그리는 동안 한두 프레임 비거나 깨져서 지지직거림
+// 두 요소는 처음부터 같이 만들어 두므로 표정이 바뀌어도 다시 페이드인하며 깜박이지 않음
 function StandingImage({ src, className, position, ratios, onRatio }: {
   src: string;
   className: string;
@@ -111,22 +127,32 @@ function StandingImage({ src, className, position, ratios, onRatio }: {
   ratios: Record<string, number>;
   onRatio: (src: string, img: HTMLImageElement) => void;
 }) {
-  const [shown, setShown] = useState(src);
+  const refs = [useRef<HTMLImageElement>(null), useRef<HTMLImageElement>(null)];
+  // 두 요소에 들어 있는 그림 주소와 지금 보이는 요소 번호
+  const [layers, setLayers] = useState<(string | undefined)[]>([src, undefined]);
+  const [front, setFront] = useState(0);
+  const back = 1 - front;
+  // 새 그림을 뒤쪽 요소에 넣음
   useEffect(() => {
-    if (src === shown) return;
+    if (src === layers[front] || src === layers[back]) return;
+    setLayers((prev) => prev.map((url, i) => (i === back ? src : url)));
+  }, [src, front]);
+  // 뒤쪽 요소가 새 그림을 다 디코딩하면 앞으로 (디코딩에 실패해도 바꿈)
+  useEffect(() => {
+    const url = layers[back];
+    const img = refs[back].current;
+    if (!url || url !== src || !img) return;
     let alive = true;
-    const img = warmImage(src);
-    // 디코딩에 실패해도 그림은 바꿈
     const swap = () => {
       if (!alive) return;
-      onRatio(src, img);
-      setShown(src);
+      onRatio(url, img);
+      setFront(back);
     };
     img.decode().then(swap, swap);
     return () => {
       alive = false;
     };
-  }, [src]);
+  }, [layers, back, src]);
   // 다른 캐릭터가 등장·퇴장해서 무대 위치가 바뀌면 그때만 부드럽게 비켜섬 (표정·포즈가 바뀔 때는 바로 바뀜)
   const prevPosition = useRef(position);
   const [moving, setMoving] = useState(false);
@@ -139,24 +165,39 @@ function StandingImage({ src, className, position, ratios, onRatio }: {
   }, [position]);
   // 위치가 바뀐 바로 그 화면부터 이동 효과가 걸려 있어야 해서 아직 기록 전이면 바로 이동 중으로 봄
   if (moving || prevPosition.current !== position) className += ' episode__character--moving';
-  // 다른 그림보다 크게 보이는 스탠딩은 줄여 그림
-  const scale = portraitScale(shown);
-  const ratio = ratios[shown];
+  // 캔버스 크기가 달라도 캐릭터가 같은 크기로 보이게 그림 세로 픽셀에 비례해서 그림
+  // 긴 그림은 머리 위치를 맞추고 아래쪽을 화면 밖으로 내리고, 짧은 그림은 바닥에 붙임
+  const layerStyle = (url: string | undefined): CSSProperties => {
+    if (!url) return {};
+    const ratio = ratios[url];
+    const scale = portraitScale(url, ratio ? PORTRAIT_PIXEL_HEIGHTS.get(url) : undefined);
+    return {
+      left: portraitLeft(position, ratio, scale),
+      ...(scale !== 1 && { height: `calc(${PORTRAIT_HEIGHT} * ${scale})` }),
+      ...(scale > 1 && { bottom: `calc(${PORTRAIT_HEIGHT} * ${1 - scale})` }),
+    };
+  };
   return (
-    <img
-      className={className}
-      style={{
-        left: portraitLeft(position, ratio, scale),
-        ...(scale !== 1 && { height: `calc(${PORTRAIT_HEIGHT} * ${scale})` }),
-      }}
-      src={shown}
-      onLoad={(e) => onRatio(shown, e.currentTarget)}
-      alt=""
-    />
+    <>
+      {layers.map((url, i) => (
+        <img
+          key={i}
+          ref={refs[i]}
+          className={className}
+          style={{ ...layerStyle(url), ...(i !== front && { visibility: 'hidden' }) }}
+          src={url}
+          // 보이는 순간 디코딩을 미루지 않게 (미리 디코딩해 두므로 멈칫하지는 않음)
+          decoding="sync"
+          onLoad={(e) => url && onRatio(url, e.currentTarget)}
+          alt=""
+          aria-hidden={i !== front}
+        />
+      ))}
+    </>
   );
 }
 
-export default function EpisodeScene({ number, label, episode, background = episode.background ?? schoolImg, showPlayer = false, replay, onDone, onExit, onEndReplay, stats = INITIAL_STATS, affection: baseAffection, onExposed }: Props) {
+export default function EpisodeScene({ number, label, episode, date, background = episode.background ?? schoolImg, showPlayer = false, replay, onDone, onExit, onEndReplay, stats = INITIAL_STATS, affection: baseAffection, onExposed }: Props) {
   // 선택지를 고르면 그 답변 대사가 끼워지므로 대사 목록을 상태로 관리
   const [lines, setLines] = useState(() => (replay ? getReplayLines(episode.lines, replay) : episode.lines));
   // 고른 선택지 번호 (나온 순서대로 기록해 다시 보기에 씀)
@@ -175,7 +216,7 @@ export default function EpisodeScene({ number, label, episode, background = epis
   const nextVisible = (from: number, current = lines) => current.findIndex((l, i) => i >= from && visible(l));
   const [statChanges, setStatChanges] = useState<Partial<Record<StatKey, number>>>({});
   // 이번 에피소드의 위험도 (다시 보기에서는 오르지 않음)
-  const hitRisk = (l: EpisodeLine): RiskHit | null => (l.risk && !replay ? rollRisk(l.risk, stats.disguise, stats.mental) : null);
+  const hitRisk = (l: EpisodeLine): RiskHit | null => (l.risk && !replay ? rollRisk(l.risk, stats.disguise, stats.mental, date ? getMonth(date) : undefined) : null);
   // total: 쌓인 위험도 · last: 방금 대사에서 오른 위험도 (다음 대사로 넘어가면 사라짐)
   const [risk, setRisk] = useState(() => {
     const hit = hitRisk(lines[0]);
@@ -212,6 +253,8 @@ export default function EpisodeScene({ number, label, episode, background = epis
   const [choiceIndex, setChoiceIndex] = useState(0);
   // CG가 떠 있는 대사에 선택지가 있으면 CG를 먼저 보여 주고, 한 번 넘기면 선택지를 띄움 (넘긴 대사를 기억)
   const [cgSeenLine, setCgSeenLine] = useState<EpisodeLine | null>(null);
+  // 이번에 실제로 화면에 나온 일러스트 (나온 순서대로, 일러스트 앨범에 기록)
+  const [seenCgs, setSeenCgs] = useState<string[]>([]);
   // 선택지 중 'CG 보기'를 누르고 있는 동안 화면 UI를 숨기고 CG만 보여줌
   const [peeking, setPeeking] = useState(false);
   // 설정에서 고른 텍스트 속도·음량 (에피소드 도중에도 우측 상단 설정에서 바꿀 수 있음)
@@ -233,6 +276,14 @@ export default function EpisodeScene({ number, label, episode, background = epis
   // 주인공은 이미지 없이 대사만 나오고 (showPlayer면 주인공 이미지도 보여줌),
   // 히로인 이미지는 주인공 대사·나레이션 중에도 유지해 번갈아 깜박이지 않게 함
   const portraitOf = (l: (typeof lines)[number]) => (l.speaker && (showPlayer || l.speaker !== 'player') ? l.speaker : undefined);
+  // i번째 대사에서 이 캐릭터의 스탠딩 의상: 지금까지 나온 대사 중 마지막으로 지정된 wear (없거나 null이면 에피소드 의상)
+  const outfitAt = (i: number, s: Speaker): Outfit | undefined => {
+    for (let j = Math.min(i, lines.length - 1); j >= 0; j--) {
+      const wear = lines[j].wear;
+      if (wear && s in wear) return wear[s] ?? episode.outfit;
+    }
+    return episode.outfit;
+  };
   // 이번 장면의 시작: 배경이 바뀌거나(장면 전환) 이미지를 내리는 대사. 그보다 앞에서 나온 캐릭터는 이어서 보여주지 않음
   let sceneStart = index;
   while (sceneStart > 0 && !lines[sceneStart].background && !lines[sceneStart].hidePortrait) sceneStart--;
@@ -266,12 +317,51 @@ export default function EpisodeScene({ number, label, episode, background = epis
   // 여러 명이 무대에 있을 때 지금 말하는 캐릭터만 밝게, 나머지는 살짝 어둡게 (주인공 대사·내레이션이면 모두 그대로)
   const activeSpeaker = shownSpeakers.length > 1 && line.speaker && shownSpeakers.includes(line.speaker) ? line.speaker : undefined;
   const stagePositions = [[50], [50], [30, 70], [28, 50, 72]][Math.min(shownSpeakers.length, 3)];
+  // 무대에 서는 캐릭터 (그림·위치·모양)
+  const castEntries: CastEntry[] = shownSpeakers.map((s, i) => ({
+    s,
+    src: portraitImage(s, expressions[s], outfitAt(index, s)),
+    position: stagePositions[i],
+    className: `episode__character episode__character--${s}${portraitVisible ? ' episode__character--shown' : ''}${activeSpeaker && activeSpeaker !== s ? ' episode__character--dim' : ''}${silhouette ? ' episode__character--silhouette' : ''}`,
+  }));
+  // 무대에서 빠진 캐릭터는 바로 지우지 않고 그 자리에서 서서히 사라지게 잠시 남겨 둠 (바로 지우면 깜박이는 것처럼 보임)
+  // 이미 서 있는 그림 요소의 순서가 바뀌면 브라우저가 요소를 다시 붙이면서 전환 효과가 끊기므로, 그리는 순서는 처음 선 순서대로 두고 새 캐릭터만 뒤에 붙임
+  const lastCast = useRef(new Map<Speaker, CastEntry>());
+  const castKey = shownSpeakers.join(',');
+  const [cast, setCast] = useState<{ key: string; order: Speaker[]; leaving: CastEntry[] }>({ key: castKey, order: shownSpeakers, leaving: [] });
+  if (cast.key !== castKey) {
+    const leaving = [
+      ...cast.leaving.filter((e) => !shownSpeakers.includes(e.s)),
+      ...cast.order
+        .filter((s) => !shownSpeakers.includes(s) && !cast.leaving.some((e) => e.s === s))
+        .flatMap((s) => {
+          const last = lastCast.current.get(s);
+          return last ? [{ ...last, className: last.className.replace(' episode__character--shown', '') }] : [];
+        }),
+    ];
+    const kept = cast.order.filter((s) => shownSpeakers.includes(s) || leaving.some((e) => e.s === s));
+    setCast({ key: castKey, order: [...kept, ...shownSpeakers.filter((s) => !kept.includes(s))], leaving });
+  }
+  useLayoutEffect(() => {
+    lastCast.current = new Map(castEntries.map((e) => [e.s, e]));
+  });
+  // 사라지는 효과(.episode__character의 opacity 전환)가 끝나면 지움
+  useEffect(() => {
+    if (cast.leaving.length === 0) return;
+    const timer = setTimeout(() => setCast((c) => ({ ...c, order: c.order.filter((s) => c.key.split(',').includes(s)), leaving: [] })), CAST_LEAVE_MS);
+    return () => clearTimeout(timer);
+  }, [cast.leaving]);
+  const shownCast = cast.order.flatMap((s) => {
+    const entry = castEntries.find((e) => e.s === s) ?? cast.leaving.find((e) => e.s === s);
+    return entry ? [entry] : [];
+  });
   // 스탠딩 그림마다 가로세로 비율이 달라서(팔을 벌린 그림은 가로로 넓음) 불러온 뒤 비율을 기억해 둠
   const [portraitRatios, setPortraitRatios] = useState<Record<string, number>>(() => Object.fromEntries(PORTRAIT_RATIOS));
   const rememberRatio = (src: string, img: HTMLImageElement) => {
     if (!img.naturalHeight || PORTRAIT_RATIOS.has(src)) return;
     const ratio = img.naturalWidth / img.naturalHeight;
     PORTRAIT_RATIOS.set(src, ratio);
+    PORTRAIT_PIXEL_HEIGHTS.set(src, img.naturalHeight);
     setPortraitRatios((prev) => ({ ...prev, [src]: ratio }));
   };
   // 에피소드 배경음악 (곡이 없는 에피소드는 무음)
@@ -315,6 +405,9 @@ export default function EpisodeScene({ number, label, episode, background = epis
     }
     if (lines[i].background) break;
   }
+  useEffect(() => {
+    if (cg) setSeenCgs((prev) => (prev.includes(cg) ? prev : [...prev, cg]));
+  }, [cg]);
   // CG가 있으면 한 번 넘긴 뒤에 선택지를 띄움
   const waitingCg = optionsReady && !!cg && cgSeenLine !== line;
   const choosing = optionsReady && !waitingCg;
@@ -338,11 +431,12 @@ export default function EpisodeScene({ number, label, episode, background = epis
   // 다음 몇 대사에 나올 스탠딩·일러스트·배경·종이 이미지와 음성을 미리 준비해 둠 (나오는 순간 멈칫하지 않게)
   // 스탠딩은 디코딩이 끝나면 비율도 기억해 둬서 처음 등장할 때 자리를 다시 잡느라 미끄러지지 않게 함
   useEffect(() => {
-    for (const l of lines.slice(index, index + PREPARE_AHEAD)) {
+    lines.slice(index, index + PREPARE_AHEAD).forEach((l, k) => {
+      const at = index + k;
       const speaker = portraitOf(l);
       const portraits = [
-        ...(speaker ? [portraitImage(speaker, l.expression, episode.outfit)] : []),
-        ...(l.stage ?? []).filter((s) => s !== speaker).map((s) => portraitImage(s, undefined, episode.outfit)),
+        ...(speaker ? [portraitImage(speaker, l.expression, outfitAt(at, speaker))] : []),
+        ...(l.stage ?? []).filter((s) => s !== speaker).map((s) => portraitImage(s, undefined, outfitAt(at, s))),
       ];
       for (const url of portraits) {
         const img = warmImage(url);
@@ -354,7 +448,7 @@ export default function EpisodeScene({ number, label, episode, background = epis
         const url = voiceUrl(key);
         if (url) loadSound(url);
       }
-    }
+    });
   }, [lines, index]);
 
   useEffect(() => {
@@ -438,10 +532,10 @@ export default function EpisodeScene({ number, label, episode, background = epis
     total = Math.max(0, Math.min(RISK_LIMIT, total));
     setRisk({ total, last });
     queuePopups(saved);
-    // 위험도 문구와 같이 효과음 (정신력으로 회피했을 때는 위험도가 바뀌지 않아 소리 없음)
-    if (last && !last.avoided) {
-      if (last.amount > 0) playSound('riskUp');
-      else if (last.amount < 0) playSound('riskDown');
+    // 위험도 문구와 같이 효과음 (정신력으로 회피했으면 위험도가 내려갈 때와 같은 소리)
+    if (last) {
+      if (last.avoided || last.amount < 0) playSound('riskDown');
+      else if (last.amount > 0) playSound('riskUp');
     }
     gainAffection(changes);
     // 결국 들켰으면 넘긴 위기 팝업은 띄우지 않음 (이번 선택지로 붙은 매력 팝업까지 지움)
@@ -458,7 +552,7 @@ export default function EpisodeScene({ number, label, episode, background = epis
   };
 
   // 배드엔딩 장면이 끝나면 발각 연출로
-  const finish = () => (badEnd ? setExposed(true) : onDone(affection, picks, statChanges));
+  const finish = () => (badEnd ? setExposed(true) : onDone(affection, picks, statChanges, seenCgs));
 
   // 다음 대사로 (마지막 대사였으면 에피소드 종료)
   const proceed = () => {
@@ -660,18 +754,9 @@ export default function EpisodeScene({ number, label, episode, background = epis
       {cg && <img key={`backdrop-${cg}`} className="episode__cg-backdrop" src={cg} alt="" aria-hidden />}
 
       <div className="episode__cast" hidden={!!cg}>
-        {shownSpeakers.map((s, i) => {
-          return (
-            <StandingImage
-              key={s}
-              src={portraitImage(s, expressions[s], episode.outfit)}
-              className={`episode__character episode__character--${s}${portraitVisible ? ' episode__character--shown' : ''}${activeSpeaker && activeSpeaker !== s ? ' episode__character--dim' : ''}${silhouette ? ' episode__character--silhouette' : ''}`}
-              position={stagePositions[i]}
-              ratios={portraitRatios}
-              onRatio={rememberRatio}
-            />
-          );
-        })}
+        {shownCast.map(({ s, src, position, className }) => (
+          <StandingImage key={s} src={src} className={className} position={position} ratios={portraitRatios} onRatio={rememberRatio} />
+        ))}
       </div>
 
       {(line.dim || poster) && <div className="episode__dim" aria-hidden />}
