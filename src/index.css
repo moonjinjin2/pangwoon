@@ -714,7 +714,7 @@ body {
   cursor: pointer;
 }
 
-.main__talk > .g-talk {
+.main__talk>.g-talk {
   flex: 1;
 }
 
@@ -1282,6 +1282,7 @@ body {
   -webkit-user-select: none;
   user-select: none;
 }
+
 .episode ::selection {
   background: transparent;
 }
@@ -5029,6 +5030,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .item-detail::before,
   .item-detail--SSS,
   .item-detail--SSS::after {
@@ -6118,7 +6120,8 @@ body {
 
 .guide__tip {
   position: absolute;
-  width: min(calc(560 * var(--u)), calc(100vw - 32px));
+  /* 가이드 문장 한 줄이 중간에 꺾이지 않을 만큼 넓게 (줄바꿈은 문구의 \n으로) */
+  width: min(calc(650 * var(--u)), calc(100vw - 32px));
   min-width: min(320px, calc(100vw - 32px));
   transition:
     left 0.35s ease,
@@ -6151,6 +6154,7 @@ body {
   font-size: max(13px, calc(20 * var(--u)));
   font-weight: 700;
   color: #ff6d82;
+  white-space: pre-line;
 }
 
 .guide__nav {

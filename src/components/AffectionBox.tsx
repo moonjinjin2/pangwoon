@@ -7,7 +7,7 @@ import { HEROINES, SPEAKERS, type Affection, type Heroine } from '../utils/episo
 export const MAX_AFFECTION = 100;
 
 // 선물 한 번 가격과 오르는 호감도
-export const GIFT_PRICE = 100000;
+export const GIFT_PRICE = 150000;
 export const GIFT_AFFECTION = 10;
 
 const AFFECTION_COLOR = '#ee6a82';
