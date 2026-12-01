@@ -710,7 +710,12 @@ body {
 .main__talk {
   flex: 1;
   min-width: 0;
-  pointer-events: none;
+  display: flex;
+  cursor: pointer;
+}
+
+.main__talk > .g-talk {
+  flex: 1;
 }
 
 @keyframes next-bob {

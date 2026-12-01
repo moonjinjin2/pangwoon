@@ -22,6 +22,7 @@ import DevEpisodePage from './DevEpisodePage';
 import ShopPage from './ShopPage';
 import { playSound } from '../utils/sfx';
 import { MAIN_GUIDE } from '../utils/guide';
+import { DEFAULT_MAIN_LINE, getNextMainLine } from '../utils/mainTalk';
 import { MAIN_BGM, useBgm } from '../utils/bgm';
 import { ACTIVITIES, getLockedWeek, getWeekCost, getWeekResult, rollDays, type Effect, type Grade } from '../utils/activity';
 import type { Item } from '../utils/gacha';
@@ -93,6 +94,11 @@ export default function MainPage({ gameDate, onExit, onGameOver, onRevive, onPro
   const month = Number(gameDate.split('-')[1]);
   // 말일은 메인 에피소드 날 (메인 에피소드가 없는 달은 말일을 건너뛰지만, 이미 말일에 저장된 경우 평소처럼)
   const episodeDay = isEpisodeDay(gameDate) && hasMainEpisode(month);
+
+  // 대화창을 누르면 지금 상황에 맞는 추천·혼잣말로 바뀜 (날짜가 바뀌면 기본 대사로)
+  const [talkLine, setTalkLine] = useState(DEFAULT_MAIN_LINE);
+  useEffect(() => setTalkLine(DEFAULT_MAIN_LINE), [gameDate]);
+  const nextTalk = () => setTalkLine((current) => getNextMainLine({ stats, affection, coins, plans, week, month, episodeDay }, current));
 
   const changePlan = (week: number, activity: Activity) => {
     setPlans((prev) => prev.map((p, i) => (i === week ? activity : p)));
@@ -246,9 +252,21 @@ export default function MainPage({ gameDate, onExit, onGameOver, onRevive, onPro
       </div>
       {/* 하단: 대화창 + 행동 선택 창 */}
       <div className="main__bottom">
-        <TalkBox className="main__talk" speaker={PLAYER_NAME}>
-          오늘은 어떤 걸 해볼까?
-        </TalkBox>
+        <div
+          className="main__talk"
+          role="button"
+          tabIndex={0}
+          aria-label="하영의 혼잣말 듣기"
+          onClick={nextTalk}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              nextTalk();
+            }
+          }}
+        >
+          <TalkBox speaker={PLAYER_NAME}>{talkLine}</TalkBox>
+        </div>
         <div className="main__action">
           <ActionBox
             onProceed={proceed}
