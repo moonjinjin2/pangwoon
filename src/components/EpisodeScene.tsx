@@ -10,7 +10,7 @@ import Panel from './ui/Panel';
 import ProgressBar from './ui/ProgressBar';
 import TalkBox from './ui/TalkBox';
 import { INITIAL_STATS, type StatKey, type Stats } from './StatsBox';
-import { HEROINES, PLAYER_NAME, READY_BACKGROUNDS, SPEAKERS, portraitImage, portraitScale, outfitImages, getEpisodeCgs, getReplayLines, hasRisk, type Affection, type Choice, type Episode, type EpisodeLine, type Expression, type Heroine, type Outfit, type Poster, type Speaker } from '../utils/episode';
+import { HEROINES, PLAYER_NAME, READY_BACKGROUNDS, SPEAKERS, portraitImage, portraitLift, portraitScale,outfitImages, getEpisodeCgs, getReplayLines, hasRisk, type Affection, type Choice, type Episode, type EpisodeLine, type Expression, type Heroine, type Outfit, type Poster, type Speaker } from '../utils/episode';
 import { RISK_LIMIT, boostAffection, rollRisk } from '../utils/storyStats';
 import { voiceUrl } from '../utils/voice';
 import { getMonth } from '../utils/gameDate';
@@ -171,10 +171,12 @@ function StandingImage({ src, className, position, ratios, onRatio }: {
     if (!url) return {};
     const ratio = ratios[url];
     const scale = portraitScale(url, ratio ? PORTRAIT_PIXEL_HEIGHTS.get(url) : undefined);
+    const lift = portraitLift(url);
+    const drop = scale > 1 ? `${PORTRAIT_HEIGHT} * ${1 - scale}` : '0px';
     return {
       left: portraitLeft(position, ratio, scale),
       ...(scale !== 1 && { height: `calc(${PORTRAIT_HEIGHT} * ${scale})` }),
-      ...(scale > 1 && { bottom: `calc(${PORTRAIT_HEIGHT} * ${1 - scale})` }),
+      ...((scale > 1 || lift) && { bottom: `calc(${drop} + ${lift}px)` }),
     };
   };
   return (
@@ -758,6 +760,9 @@ export default function EpisodeScene({ number, label, episode, date, background 
           <StandingImage key={s} src={src} className={className} position={position} ratios={portraitRatios} onRatio={rememberRatio} />
         ))}
       </div>
+
+      {/* 대사창 뒤 하단 그림자: 위로 올린 스탠딩의 잘린 아랫부분을 가림 */}
+      {!cg && <div className="episode__talk-shade" aria-hidden />}
 
       {(line.dim || poster) && <div className="episode__dim" aria-hidden />}
 

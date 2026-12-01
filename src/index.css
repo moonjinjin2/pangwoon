@@ -2201,6 +2201,22 @@ body {
   font-family: 'RoundedFixedsys', system-ui, sans-serif;
 }
 
+/* 대사창 뒤 하단 그림자 (캐릭터 위, 대사창 아래) */
+.episode__talk-shade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(420 * var(--u));
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.85) 45%, rgba(0, 0, 0, 0) 100%);
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+.episode--peek .episode__talk-shade {
+  opacity: 0;
+}
+
 /* 어두운 배경 (독백·종이 연출) */
 .episode__dim {
   position: absolute;

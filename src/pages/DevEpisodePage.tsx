@@ -129,7 +129,7 @@ export default function DevEpisodePage({ gameDate, onClose }: Props) {
                         className="dev-episodes__item"
                         onClick={() =>
                           setPlaying({
-                            label: `테스트 · ${label} 에피소드`,
+                            label: `${label} 에피소드`,
                             episode,
                           })
                         }

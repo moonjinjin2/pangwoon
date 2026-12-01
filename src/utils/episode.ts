@@ -78,15 +78,18 @@ const STANDARD_STANDING_HEIGHT = 1644;
 // 자동 배율 대신 직접 정한 배율 (파일 이름: 크기 배율). 잘린 위치·포즈 때문에 자동으로는 어색한 그림
 const STANDING_SCALES: Record<string, number> = {
   // EP1 민지는 원래 머리가 크게 그려져 있어서 작게 보이던 35(캔버스가 긴 그림)를 기준으로 맞춤
-  '01_23_33': 0.9,
+  '01_23_33': 0.85,
   '01_23_35': 0.95,
-  '02_23_37': 1,
+  '02_23_37': 0.9,
   // EP2 시영(드레스)은 캔버스 안에 캐릭터가 크게(허벅지까지 꽉 차게) 그려져 있어서 교복 그림 크기에 맞춤
   '02_22_31': 0.95,
   '02_22_32': 0.95,
-  '02_22_34': 0.95,
+  '02_22_34': 0.9,
   '02_22_37': 0.95,
+  '04_23_32': 0.8,
+  '04_23_33': 0.95,
   '03_23_37': 1,
+  '06_23_32': 0.85,
   '07_23_37': 0.9,
   '08_23_32': 1,
   '08_23_33': 1,
@@ -94,6 +97,26 @@ const STANDING_SCALES: Record<string, number> = {
 const STANDING_SCALE_BY_URL: Record<string, number> = Object.fromEntries(
   Object.entries(STANDING_SCALES).flatMap(([name, scale]) => (STANDINGS[name] ? [[STANDINGS[name], scale]] : [])),
 );
+
+// 위로 올려 그리는 높이 (파일 이름: px). 짧은 그림의 잘린 아랫부분은 대사창 뒤 그림자가 가림
+const STANDING_LIFTS: Record<string, number> = {
+  '01_23_33': 60,
+  '02_22_34': 20,
+  '02_23_32': -20,
+  '02_23_33': -20,
+  '02_23_35': -20,
+  '02_23_37': 40,
+  '04_23_32': 100,
+  '04_23_33': 0,
+  '06_23_32': 20,
+};
+const STANDING_LIFT_BY_URL: Record<string, number> = Object.fromEntries(
+  Object.entries(STANDING_LIFTS).flatMap(([name, lift]) => (STANDINGS[name] ? [[STANDINGS[name], lift]] : [])),
+);
+
+export function portraitLift(url: string) {
+  return STANDING_LIFT_BY_URL[url] ?? 0;
+}
 
 // 이 스탠딩 그림의 크기 배율 (기본 캔버스면 1, 길면 1보다 크고 짧으면 작음)
 // naturalHeight: 그림의 실제 세로 픽셀 (아직 불러오기 전이면 없음 → 1)
@@ -1759,7 +1782,7 @@ const EPISODES: Record<number, Episode> = {
       { text: '갑자기 여자와 손을 잡으니 좀 흥분이 됐다. 심장이 괜히 빠르게 뛰었다.', risk: { amount: 40, kind: 'excite' } },
       { speaker: 'minji', text: '오늘도 너한테 맛있는 냄새가 난다…?', expression: 'crave', voice: 'ep2/민지/민지14' },
       { text: '민지는 내 목으로 코끝을 다가가 냄새를 맡으려고 한다.', risk: { amount: 30, kind: 'excite' } },
-      { speaker: 'emily', text: '야, 송민지. 뭐하냐?', expression: 'scorn', stage: ['minji', 'emily'], voice: 'ep2/에밀리/에밀리1' },
+      { speaker: 'emily', text: '야, 송민지. 뭐하냐?', expression: 'scorn', stage: ['emily'], voice: 'ep2/에밀리/에밀리1' },
       { text: '갑작스러운 목소리에 뒤를 돌아보니 은발의 에밀리가 고양이 가면을 쓰고 서 있었다.' },
       { speaker: 'minji', text: '아니 얘 좀 향기가 좋아서.', expression: 'smile', voice: 'ep2/민지/민지15' },
       { speaker: 'emily', text: '그렇다고 그렇게 달라붙냐? 천박하게.', expression: 'scorn', voice: 'ep2/에밀리/에밀리2', cg: cg('02_49') },
