@@ -1117,7 +1117,7 @@
 }
 
 .g-dialog {
-  --u: max(0.8px, min(100vw / 1920, 100vh / 1080));
+  --u: max(0.8px, min(100vw / 1920, 100dvh / 1080));
   width: min(460px, 100%);
   cursor: default;
 }
@@ -2131,7 +2131,7 @@
 
 /* ===== 활동 진행 화면 ===== */
 .g-scene {
-  --u: max(0.7px, min(100vw / 1920, 100vh / 1080));
+  --u: max(0.7px, min(100vw / 1920, 100dvh / 1080));
   position: fixed;
   inset: 0;
   z-index: 90;
@@ -2229,12 +2229,8 @@
 }
 
 
-/* 모바일(가로): 날짜 카드는 숨기고 하단을 오른쪽으로 */
+/* 모바일(가로): 대화창이 좁아 안쪽 여백을 줄임 */
 @media (orientation: landscape) and (max-height: 500px) {
-  .g-date {
-    display: none;
-  }
-
   .g-talk {
     padding: calc(48 * var(--u)) calc(40 * var(--u)) calc(36 * var(--u));
   }
@@ -2244,9 +2240,86 @@
     height: calc(171 * var(--u));
   }
 
+  /* 활동 장면: 아래 여백 대신 오른쪽에 SKIP 자리를 두어 그림을 크게 */
+  .g-scene {
+    padding: 10px 150px 10px 16px;
+  }
+
+  .g-scene__skip {
+    right: 16px;
+    bottom: 16px;
+  }
+
+  /* 에피소드 이전·자동·로그·스킵: 손가락으로 누를 수 있는 크기 */
+  .g-talk__controls {
+    gap: 6px;
+  }
+
+  .g-talk__controls .g-btn {
+    height: 30px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+
+  .g-talk__controls .g-btn svg {
+    width: 9px;
+    height: 9px;
+  }
+
+  /* 활동 선택: 높이가 낮아 2x2 대신 한 줄 4칸 */
+  .g-activity-dialog {
+    width: min(760px, 100%);
+  }
+
+  .g-activities {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .g-activity {
+    aspect-ratio: auto;
+    padding: 14px 8px;
+  }
+
+  .g-activity--blood,
+  .g-activity--blood:hover {
+    margin-top: 10px;
+    padding: 10px 20px;
+  }
+
+  /* 선물하기 버튼은 작아서 보이지 않는 누름 영역을 위아래로 넓힘 */
+  .g-affection__gift {
+    position: relative;
+  }
+
+  .g-affection__gift::after {
+    content: '';
+    position: absolute;
+    inset: -5px -4px;
+  }
+
   /* 좌상단 에피소드 카드 아래로 */
+  /* 선택지: 대화창 바로 위에 아래를 맞춰 붙여 가려지지 않게 하고, 줄 간격을 좁힘 */
   .g-episode__choices {
-    top: calc(200 * var(--u));
+    top: auto;
+    bottom: calc((36 + 222 + 12) * var(--u));
+  }
+
+  .g-episode__choices .g-panel__head {
+    height: calc(40 * var(--u));
+    margin-bottom: calc(8 * var(--u));
+  }
+
+  .g-episode__choices .g-choices {
+    gap: calc(6 * var(--u));
+    /* 선택지가 많아 화면 위쪽까지 넘치면 목록 안에서 스크롤 */
+    max-height: calc(100dvh - 350 * var(--u) - 12px);
+    overflow-y: auto;
+  }
+
+  .g-episode__choices .g-choice {
+    min-height: calc(50 * var(--u));
+    padding: calc(6 * var(--u)) calc(18 * var(--u));
+    font-size: calc(24 * var(--u));
   }
 }
 

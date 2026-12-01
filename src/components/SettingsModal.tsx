@@ -3,6 +3,7 @@ import Dialog from './ui/Dialog';
 import Button from './ui/Button';
 import { SETTINGS_KEYS, TEXT_SPEEDS, useStoredState, type TextSpeed } from '../utils/storage';
 import { DEFAULT_SFX_VOLUME, playSound } from '../utils/sfx';
+import { canFullscreen, enterFullscreen, exitFullscreen, useIsFullscreen } from '../utils/fullscreen';
 
 interface Props {
   volume: number;
@@ -45,6 +46,7 @@ export default function SettingsModal({
   const [confirmExit, setConfirmExit] = useState(false);
   // 효과음 음량 (효과음은 저장된 값을 바로 읽어 쓰므로 여기서만 다룸)
   const [sfxVolume, setSfxVolume] = useStoredState(SETTINGS_KEYS.sfxVolume, DEFAULT_SFX_VOLUME);
+  const fullscreen = useIsFullscreen();
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -55,98 +57,126 @@ export default function SettingsModal({
   }, [onClose]);
 
   return (
-    <Dialog title="설정" icon="gear" onClose={onClose} closeOnBackdrop>
+    <Dialog title="설정" icon="gear" onClose={onClose} closeOnBackdrop className="settings-dialog">
       <div className="settings">
-        <label className="settings__row">
-          <span className="settings__label">배경 음량</span>
-          <input
-            className="settings__slider"
-            type="range"
-            min={0}
-            max={100}
-            value={volume}
-            style={{ '--fill': `${volume}%` } as CSSProperties}
-            onChange={(e) => onChangeVolume(Number(e.target.value))}
-          />
-          <span className="settings__value">{volume}</span>
-        </label>
-        <label className="settings__row">
-          <span className="settings__label">음성 음량</span>
-          <input
-            className="settings__slider"
-            type="range"
-            min={0}
-            max={100}
-            value={voiceVolume}
-            style={{ '--fill': `${voiceVolume}%` } as CSSProperties}
-            onChange={(e) => onChangeVoiceVolume(Number(e.target.value))}
-          />
-          <span className="settings__value">{voiceVolume}</span>
-        </label>
-        <label className="settings__row">
-          <span className="settings__label">효과음 음량</span>
-          <input
-            className="settings__slider"
-            type="range"
-            min={0}
-            max={100}
-            value={sfxVolume}
-            style={{ '--fill': `${sfxVolume}%` } as CSSProperties}
-            onChange={(e) => setSfxVolume(Number(e.target.value))}
-            // 손을 뗄 때 바뀐 크기로 한 번 들려줌
-            onPointerUp={() => setTimeout(() => playSound('select'))}
-          />
-          <span className="settings__value">{sfxVolume}</span>
-        </label>
-        <div className="settings__row settings__row--stack" role="radiogroup" aria-label="텍스트 속도">
-          <span className="settings__label">텍스트 속도</span>
-          <div className="settings__options">
-            {TEXT_SPEEDS.map(({ key, label }) => (
-              <Button
-                key={key}
-                variant="ghost"
-                role="radio"
-                aria-checked={key === textSpeed}
-                active={key === textSpeed}
-                onClick={() => onChangeTextSpeed(key)}
-              >
-                {label}
-              </Button>
-            ))}
-          </div>
-        </div>
-        {onOpenGuide && (
-          <Button variant="ghost" onClick={onOpenGuide}>
-            가이드 다시 보기
-          </Button>
-        )}
-        {onChangeDevMode && (
-          <div className="settings__row settings__row--stack" role="radiogroup" aria-label="개발자 모드">
-            <span className="settings__label">개발자 모드</span>
+        {/* 묶음은 데스크톱에선 없는 것처럼(display: contents), 폰 가로 화면에선 좌우 2열 */}
+        <div className="settings__group">
+          <label className="settings__row">
+            <span className="settings__label">배경 음량</span>
+            <input
+              className="settings__slider"
+              type="range"
+              min={0}
+              max={100}
+              value={volume}
+              style={{ '--fill': `${volume}%` } as CSSProperties}
+              onChange={(e) => onChangeVolume(Number(e.target.value))}
+            />
+            <span className="settings__value">{volume}</span>
+          </label>
+          <label className="settings__row">
+            <span className="settings__label">음성 음량</span>
+            <input
+              className="settings__slider"
+              type="range"
+              min={0}
+              max={100}
+              value={voiceVolume}
+              style={{ '--fill': `${voiceVolume}%` } as CSSProperties}
+              onChange={(e) => onChangeVoiceVolume(Number(e.target.value))}
+            />
+            <span className="settings__value">{voiceVolume}</span>
+          </label>
+          <label className="settings__row">
+            <span className="settings__label">효과음 음량</span>
+            <input
+              className="settings__slider"
+              type="range"
+              min={0}
+              max={100}
+              value={sfxVolume}
+              style={{ '--fill': `${sfxVolume}%` } as CSSProperties}
+              onChange={(e) => setSfxVolume(Number(e.target.value))}
+              // 손을 뗄 때 바뀐 크기로 한 번 들려줌
+              onPointerUp={() => setTimeout(() => playSound('select'))}
+            />
+            <span className="settings__value">{sfxVolume}</span>
+          </label>
+          <div className="settings__row settings__row--stack" role="radiogroup" aria-label="텍스트 속도">
+            <span className="settings__label">텍스트 속도</span>
             <div className="settings__options">
-              {[
-                { on: false, label: '끄기' },
-                { on: true, label: '켜기' },
-              ].map(({ on, label }) => (
+              {TEXT_SPEEDS.map(({ key, label }) => (
                 <Button
-                  key={label}
+                  key={key}
                   variant="ghost"
                   role="radio"
-                  aria-checked={on === devMode}
-                  active={on === devMode}
-                  onClick={() => onChangeDevMode(on)}
+                  aria-checked={key === textSpeed}
+                  active={key === textSpeed}
+                  onClick={() => onChangeTextSpeed(key)}
                 >
                   {label}
                 </Button>
               ))}
             </div>
-            {devMode && (
-              <Button variant="ghost" onClick={onOpenDevEpisodes}>
-                🛠 에피소드 테스트
-              </Button>
-            )}
           </div>
-        )}
+        </div>
+        <div className="settings__group">
+          {/* 전체 화면을 지원하는 브라우저에서만 (아이폰 사파리는 지원하지 않아 숨김) */}
+          {canFullscreen() && (
+            <div className="settings__row settings__row--stack" role="radiogroup" aria-label="전체 화면">
+              <span className="settings__label">전체 화면</span>
+              <div className="settings__options">
+                {[
+                  { on: false, label: '끄기' },
+                  { on: true, label: '켜기' },
+                ].map(({ on, label }) => (
+                  <Button
+                    key={label}
+                    variant="ghost"
+                    role="radio"
+                    aria-checked={on === fullscreen}
+                    active={on === fullscreen}
+                    onClick={on ? enterFullscreen : exitFullscreen}
+                  >
+                    {label}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          )}
+          {onOpenGuide && (
+            <Button variant="ghost" onClick={onOpenGuide}>
+              가이드 다시 보기
+            </Button>
+          )}
+          {onChangeDevMode && (
+            <div className="settings__row settings__row--stack" role="radiogroup" aria-label="개발자 모드">
+              <span className="settings__label">개발자 모드</span>
+              <div className="settings__options">
+                {[
+                  { on: false, label: '끄기' },
+                  { on: true, label: '켜기' },
+                ].map(({ on, label }) => (
+                  <Button
+                    key={label}
+                    variant="ghost"
+                    role="radio"
+                    aria-checked={on === devMode}
+                    active={on === devMode}
+                    onClick={() => onChangeDevMode(on)}
+                  >
+                    {label}
+                  </Button>
+                ))}
+              </div>
+              {devMode && (
+                <Button variant="ghost" onClick={onOpenDevEpisodes}>
+                  🛠 에피소드 테스트
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
         {onEndReplay && (
           <>
             <div className="settings__divider" aria-hidden />

@@ -4,6 +4,7 @@ import App from './App';
 import { installClickSound } from './utils/sfx';
 import './index.css';
 import './gothic.css';
+import './mobile.css';
 
 installClickSound();
 

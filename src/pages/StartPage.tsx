@@ -4,6 +4,7 @@ import Backdrop from '../components/Backdrop';
 import ChoiceButton from '../components/ui/ChoiceButton';
 import petalVideo from '../img/fall_pental.mp4';
 import { useDefaultSfxVolume } from '../utils/sfx';
+import { enterFullscreenOnTouch } from '../utils/fullscreen';
 
 const PETAL_VIDEO_START = 5; // 벚꽃 영상 시작 지점(초)
 
@@ -112,7 +113,14 @@ export default function StartPage({ onNewGame, onContinue, revive }: Props) {
                 selected={selected === i}
                 disabled={!onSelect}
                 onSelect={() => setSelected(i)}
-                onClick={onSelect}
+                onClick={
+                  onSelect &&
+                  (() => {
+                    // 폰에서는 시작할 때 전체 화면으로 (주소창이 화면을 가리지 않게)
+                    enterFullscreenOnTouch();
+                    onSelect();
+                  })
+                }
               >
                 {label}
               </ChoiceButton>

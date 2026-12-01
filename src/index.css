@@ -24,7 +24,7 @@
 
 /* 화면 공용 토큰 (메인·에피소드는 1920x1080 시안 기준 크기를 --u로 비례 축소) */
 :root {
-  --u: min(100vw / 1920, 100vh / 1080);
+  --u: min(100vw / 1920, 100dvh / 1080);
   /* 뱀파이어 테마: 어두운 바탕 위 색 (gothic.css의 --g-* 와 같은 계열) */
   --hud-pink: #b42a49;
   --hud-pink-soft: #3a1020;
@@ -47,6 +47,27 @@ body,
 body {
   background: #0b0206;
   color: var(--hud-ink);
+  /* 터치: 탭 시 회색 상자·더블탭 확대·당겨서 새로고침·글자 크기 자동 보정 막기 */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+
+/* 터치 기기: 길게 눌렀을 때 글자 선택·이미지 저장 메뉴가 뜨지 않게 */
+@media (pointer: coarse) {
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  input,
+  textarea {
+    -webkit-user-select: auto;
+    user-select: auto;
+  }
 }
 
 @font-face {
@@ -87,7 +108,7 @@ body {
 
 /* Start (시작 화면): 뱀파이어 대학 밤 풍경. 1920x1080 시안 기준 크기를 --u로 비례 축소 */
 .start {
-  --u: min(100vw / 1920, 100vh / 1080);
+  --u: min(100vw / 1920, 100dvh / 1080);
   --start-pink: #c4507f;
   --start-ink: #5a2a40;
   --night-cream: #f6e6dc;
@@ -96,7 +117,7 @@ body {
   --night-plum: #9c3a64;
   --night-sub: #d9c6cf;
   position: relative;
-  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   user-select: none;
   color: var(--night-cream);
@@ -575,7 +596,7 @@ body {
 /* Main */
 .main {
   position: relative;
-  height: 100vh;
+  height: 100dvh;
   min-height: 100%;
   overflow: hidden;
   background-size: cover;
@@ -878,6 +899,9 @@ body {
   display: grid;
   place-items: center;
   padding: 25px;
+  /* 창이 화면보다 길면 스크롤 */
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: rgba(70, 30, 50, 0.35);
   backdrop-filter: blur(3px);
   cursor: default;
@@ -893,6 +917,11 @@ body {
   flex-direction: column;
   gap: calc(22 * var(--u));
   padding: calc(4 * var(--u)) calc(6 * var(--u));
+}
+
+/* 폰 가로 화면에서 좌우 2열로 나누는 묶음 (그 외에는 묶음이 없는 것처럼) */
+.settings__group {
+  display: contents;
 }
 
 .settings__row {
@@ -1863,7 +1892,7 @@ body {
 .book {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  width: min(1000px, calc(100vw - 160px), calc((100vh - 200px) * 1.45));
+  width: min(1000px, calc(100vw - 160px), calc((100dvh - 200px) * 1.45));
   aspect-ratio: 1.45;
   padding: 12px;
   background: rgba(30, 9, 18, 0.92);
@@ -1876,7 +1905,7 @@ body {
 
 .book--single {
   grid-template-columns: 1fr;
-  width: min(440px, calc(100vw - 140px), calc((100vh - 200px) * 0.75));
+  width: min(440px, calc(100vw - 140px), calc((100dvh - 200px) * 0.75));
   aspect-ratio: 0.75;
 }
 
@@ -2122,7 +2151,7 @@ body {
   }
 
   .book--single {
-    width: min(440px, calc(100vw - 32px - 96px), calc((100vh - 200px) * 0.75));
+    width: min(440px, calc(100vw - 32px - 96px), calc((100dvh - 200px) * 0.75));
   }
 
   .book__page {
@@ -2282,7 +2311,7 @@ body {
 .poster__image {
   display: block;
   max-width: min(760px, 92vw);
-  max-height: calc(100vh - 300px);
+  max-height: calc(100dvh - 300px);
 }
 
 /* 강조 부분: 빛나는 테두리가 맥박침 */
@@ -2319,7 +2348,7 @@ body {
   }
 
   .poster__image {
-    max-height: calc(100vh - 250px);
+    max-height: calc(100dvh - 250px);
   }
 }
 
@@ -2430,16 +2459,11 @@ body {
 }
 
 /* 모바일(가로) 덮어쓰기: 원래 규칙보다 뒤에 있어야 적용됨 */
-/* 메인 화면 모바일(가로): 이번 주 카드는 숨기고, 행동 창은 스탯 아래 오른쪽으로 */
+/* 메인 화면 모바일(가로): 시안보다 크게 그림 (배치·글자 크기 보정은 mobile.css) */
 @media (orientation: landscape) and (max-height: 500px) {
   :root {
-    --u: min(100vh / 780, 100vw / 1700);
+    --u: min(100dvh / 780, 100vw / 1700);
   }
-
-  .main__bottom {
-    left: calc(480 * var(--u));
-  }
-
 }
 
 /* 모바일(가로): 뒤로 버튼·골드 아이콘 작게 */
@@ -2492,7 +2516,7 @@ body {
 .illust__frame {
   position: relative;
   margin: 0;
-  width: min(960px, 100%, calc((100vh - 170px) * 16 / 9));
+  width: min(960px, 100%, calc((100dvh - 170px) * 16 / 9));
   padding: 8px;
   background: rgba(30, 9, 18, 0.92);
   border-radius: 4px;
@@ -4927,7 +4951,7 @@ body {
 
 /* 아이템 상세 창: 어떤 아이템이든 같은 틀. 모든 크기를 창 너비의 1%(--k) 단위로 잡아 화면이 작아져도 배치가 그대로 */
 .item-detail {
-  --w: min(680px, calc(100vw - 48px), calc((100vh - 48px) * 1.7));
+  --w: min(680px, calc(100vw - 48px), calc((100dvh - 48px) * 1.7));
   --k: calc(var(--w) / 100);
   --corner: calc(5 * var(--k));
   position: relative;
@@ -6085,7 +6109,7 @@ body {
 
 /* 메인 화면 가이드: 설명할 요소만 밝게 뚫고 나머지는 어둡게 */
 .guide {
-  --u: max(0.55px, min(100vw / 1920, 100vh / 1080));
+  --u: max(0.55px, min(100vw / 1920, 100dvh / 1080));
   position: fixed;
   inset: 0;
   z-index: 500;
@@ -6228,4 +6252,48 @@ body {
 .guide .guide__prev:hover:not(:disabled)::before,
 .guide .guide__prev:focus-visible::before {
   background: #2a0b17;
+}
+/* ───────── 모바일(가로) 마무리 보정: 원래 규칙보다 뒤에 있어야 적용됨 ───────── */
+@media (orientation: landscape) and (max-height: 500px) {
+  .modal {
+    padding: 10px;
+  }
+
+  /* 상점·앨범 상단 줄: 높이가 낮아 버튼·리본·스탯을 작게 */
+  .page-top {
+    gap: 10px;
+  }
+
+  .page-top__back {
+    width: 40px;
+    height: 40px;
+  }
+
+  .page-top__ribbon {
+    flex-shrink: 0;
+    padding: 6px 34px 6px 16px;
+    font-size: 1.05rem;
+    white-space: nowrap;
+  }
+
+  .shop__stats {
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .shop__stat {
+    width: 92px;
+    font-size: 13px;
+  }
+
+  .shop__stat-label {
+    display: none;
+  }
+}
+
+/* 터치 기기: 키보드 단축키 안내는 숨김 */
+@media (pointer: coarse) {
+  .g-scene__skip-hint {
+    display: none;
+  }
 }

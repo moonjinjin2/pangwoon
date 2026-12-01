@@ -1,0 +1,307 @@
+/* 모바일(가로) 글자 크기 보정
+   메인·에피소드는 1920x1080 시안을 화면에 맞춰 줄이므로 폰에서는 작은 글자가 6~8px까지 작아짐.
+   폰 가로 화면에서만 작은 글자에 최소 크기를 둠 (데스크톱에는 적용되지 않음).
+   index.css·gothic.css보다 뒤에 불러와야 덮어써짐. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .g-menu-btn__label,
+  .g-plan__hint,
+  .g-week__effect,
+  .g-affection__price,
+  .g-stat__warn,
+  .g-choice__key {
+    font-size: max(9px, calc(13 * var(--u)));
+  }
+
+  .g-week__range,
+  .g-affection__gift,
+  .g-activity__desc,
+  .g-activity__cost,
+  .g-activity__warning,
+  .g-episode__tag,
+  .g-episode__peek {
+    font-size: max(9px, calc(14 * var(--u)));
+  }
+
+  .g-log__name {
+    font-size: max(10.5px, calc(15 * var(--u)));
+  }
+
+  .g-episode__risk-value {
+    font-size: max(10.5px, calc(16 * var(--u)));
+  }
+
+  .start__version,
+  .settings__confirm p,
+  .bad-ending__menu-sub,
+  .g-choice__locked,
+  .g-episode__sub {
+    font-size: max(10.5px, calc(17 * var(--u)));
+  }
+
+  .start__notice,
+  .settings__label,
+  .settings__value,
+  .guide__step,
+  .g-btn,
+  .g-episode__risk-label,
+  .g-episode__exposed-tag {
+    font-size: max(10.5px, calc(18 * var(--u)));
+  }
+
+  .g-result__item,
+  .g-log__text,
+  .main__bubble {
+    font-size: max(10.5px, calc(19 * var(--u)));
+  }
+
+  .topmenu__coin,
+  .g-stat__label,
+  .g-stat__value,
+  .g-affection__name,
+  .g-affection__value,
+  .g-episode__affection {
+    font-size: max(10.5px, calc(20 * var(--u)));
+  }
+
+  .g-ribbon__text {
+    font-size: max(12px, calc(22 * var(--u)));
+  }
+
+  .hud-card__title {
+    font-size: max(12px, calc(23 * var(--u)));
+  }
+
+  .start__confirm,
+  .g-panel__title,
+  .g-hex__label,
+  .g-activity__label {
+    font-size: max(12px, calc(24 * var(--u)));
+  }
+
+
+  /* 주차별 활동 이름은 보조 글자보다 확실히 크게 */
+  .g-week__activity {
+    font-size: max(12.5px, calc(26 * var(--u)));
+  }
+
+  /* 좌우 패널은 글자가 커진 만큼 넓히고, 대화창·진행 버튼은 그 사이 아래로 */
+  .main__left,
+  .main__right {
+    width: calc(460 * var(--u));
+  }
+
+  .main__bottom {
+    left: calc(525 * var(--u));
+    right: calc(525 * var(--u));
+    gap: calc(16 * var(--u));
+  }
+
+  /* 커진 글자 때문에 제목·이름이 두 줄로 깨지지 않게 */
+  .hud-card__title,
+  .g-panel__title,
+  .g-affection__name {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* 선물 가격 안내는 자리가 모자라면 말줄임 */
+  .g-affection__price {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* 모바일(가로): 설정 창·앨범을 작게 */
+@media (orientation: landscape) and (max-height: 500px) {
+  /* 설정 창: 창 공용 크기 하한(0.8px)보다 작게 */
+  .g-dialog.settings-dialog {
+    --u: 0.62px;
+    width: min(400px, 100%);
+  }
+
+  .settings-dialog .g-btn {
+    height: 30px;
+  }
+
+  /* 화면 높이 안에 들어오게 2열로 (구분선 아래 종료 버튼 등은 두 칸을 다 씀) */
+  .g-dialog.settings-dialog {
+    width: min(680px, 100%);
+  }
+
+  /* 왼쪽: 음량 3개·텍스트 속도, 오른쪽: 나머지. 구분선 아래 종료 버튼 등은 두 칸을 다 씀 */
+  .settings-dialog .settings {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: calc(18 * var(--u)) 28px;
+  }
+
+  .settings-dialog .settings__group {
+    display: flex;
+    flex-direction: column;
+    gap: calc(18 * var(--u));
+  }
+
+  /* 오른쪽 묶음이 비면(에피소드 중 아이폰 등) 한 열로 */
+  .g-dialog.settings-dialog:has(.settings__group:empty) {
+    width: min(400px, 100%);
+  }
+
+  .settings-dialog .settings:has(.settings__group:empty) {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-dialog .settings__group:empty {
+    display: none;
+  }
+
+  .settings-dialog .settings__divider,
+  .settings-dialog .settings__divider~* {
+    grid-column: 1 / -1;
+  }
+
+  .settings-dialog .settings__divider~.g-btn {
+    justify-self: center;
+  }
+
+  /* 앨범 상단 탭 */
+  .album {
+    gap: 8px;
+    padding: 10px 16px 12px;
+  }
+
+  .album__tabs {
+    height: 38px;
+    padding: 3px;
+  }
+
+  .album__tab {
+    min-width: 72px;
+    padding: 0 14px;
+    font-size: 0.85rem;
+  }
+
+  /* 좁은 화면(760px 이하)의 위아래 배치 대신 가로 화면은 좌우 2단 유지 */
+  .album__body {
+    display: grid;
+    grid-template-columns: minmax(190px, 0.7fr) minmax(0, 1.5fr);
+    gap: 10px;
+  }
+
+  .album__preview {
+    order: 0;
+    height: auto;
+    padding: 8px;
+  }
+
+  .album__head {
+    gap: 8px;
+    padding: 7px 12px;
+  }
+
+  .album__head h3 {
+    gap: 6px;
+    font-size: 0.95rem;
+  }
+
+  .album__count {
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+
+  .album__scroll {
+    padding: 8px 10px 10px;
+  }
+
+  .album__group+.album__group {
+    margin-top: 8px;
+  }
+
+  .album__month {
+    margin-bottom: 6px;
+    font-size: 0.75rem;
+  }
+
+  .album__items {
+    gap: 6px;
+  }
+
+  .album__item {
+    gap: 8px;
+    padding: 5px 8px 5px 5px;
+  }
+
+  .album__thumb {
+    width: 60px;
+  }
+
+  .album__no {
+    font-size: 0.65rem;
+  }
+
+  .album__title {
+    font-size: 0.85rem;
+  }
+
+  .album__badge {
+    top: 8px;
+    left: 8px;
+    padding: 2px 8px;
+    font-size: 0.7rem;
+  }
+
+  .album__caption {
+    gap: 8px;
+    padding: 24px 10px 10px;
+  }
+
+  .album__heading {
+    font-size: 1.25rem;
+  }
+
+  .album__actions {
+    gap: 6px;
+  }
+
+  .album__btn {
+    gap: 6px;
+    padding: 8px 14px;
+    font-size: 0.8rem;
+  }
+
+  .album__btn svg {
+    width: 10px;
+    height: 10px;
+  }
+
+  /* 일러스트: 한 줄에 4개 */
+  .cg-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .cg-grid__item--locked {
+    gap: 4px;
+  }
+
+  .cg-grid__item--locked::before {
+    inset: 3px;
+  }
+
+  .cg-grid__lock {
+    width: 24px;
+    height: 24px;
+  }
+
+  .cg-grid__lock svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  .cg-grid__lock-text {
+    font-size: 0.55rem;
+    letter-spacing: 0.16em;
+  }
+}
+
