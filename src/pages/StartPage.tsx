@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import backgroundImg from '../img/background/intro.png';
 import Backdrop from '../components/Backdrop';
 import ChoiceButton from '../components/ui/ChoiceButton';
+import GalleryPage from './GalleryPage';
 import petalVideo from '../img/fall_pental.mp4';
 import { useDefaultSfxVolume } from '../utils/sfx';
 import { enterFullscreenOnTouch } from '../utils/fullscreen';
@@ -24,6 +25,8 @@ export default function StartPage({ onNewGame, onContinue, revive }: Props) {
   const [confirming, setConfirming] = useState(false);
   // 이어할 게임이 있으면 이어하기를 먼저 강조
   const [selected, setSelected] = useState(onContinue ? 1 : 0);
+  // 본 일러스트를 모아 보는 갤러리
+  const [galleryOpen, setGalleryOpen] = useState(false);
 
   const openConfirm = () => {
     setConfirming(true);
@@ -44,6 +47,7 @@ export default function StartPage({ onNewGame, onContinue, revive }: Props) {
       revive
         ? { label: `${revive.month}월로 부활`, onSelect: revive.onRevive }
         : { label: '이어하기', onSelect: onContinue },
+      { label: '갤러리', onSelect: () => setGalleryOpen(true) },
     ];
   const enabled = items.map(({ onSelect }) => !!onSelect);
 
@@ -58,6 +62,8 @@ export default function StartPage({ onNewGame, onContinue, revive }: Props) {
       });
     };
     const onKeyDown = (e: KeyboardEvent) => {
+      // 갤러리가 열려 있으면 메뉴는 키를 받지 않음
+      if (galleryOpen) return;
       if (e.key === 'ArrowUp') {
         e.preventDefault();
         move(-1);
@@ -128,6 +134,7 @@ export default function StartPage({ onNewGame, onContinue, revive }: Props) {
           ))}
         </ul>
       </div>
+      {galleryOpen && <GalleryPage onClose={() => setGalleryOpen(false)} />}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import StartPage from './pages/StartPage';
 import MainPage from './pages/MainPage';
 import IntroVideo from './components/IntroVideo';
+import endingVideo from './img/ending.mp4';
 import { hasMainEpisode } from './utils/episode';
 import { START_GAME_DATE, getMonth, getNextWeekDate, isEpisodeDay } from './utils/gameDate';
 import { DATE_KEY, PROGRESS_KEYS, canRevive, clearProgress, getCheckpointDate, load, loadJSON, remove, restoreCheckpoint, save } from './utils/storage';
@@ -9,7 +10,10 @@ import { DANGER_KINDS, INITIAL_STATS, isGameOver } from './components/StatsBox';
 import LoadingScreen from './components/LoadingScreen';
 import { CORE_IMAGES, useMinLoading, usePreload } from './utils/preload';
 
-type Screen = 'start' | 'intro' | 'main';
+type Screen = 'start' | 'intro' | 'main' | 'ending';
+
+// 이 달 말일 에피소드가 마지막 (끝나면 엔딩 크레딧)
+const LAST_MONTH = 12;
 
 // 지금 보고 있는 화면 (탭을 닫으면 사라지므로 새로 접속하면 시작 화면, 새로고침하면 보던 화면 유지)
 const SCREEN_KEY = 'screen';
@@ -108,7 +112,24 @@ function Game() {
     setScreen('main');
   };
 
+  // 엔딩 크레딧으로 넘어가면 게임을 다 깬 것이라 진행 상황을 지움 (메인 화면이 내려간 뒤에 지워야 마지막 변화가 다시 저장되지 않음)
+  useEffect(() => {
+    if (screen !== 'ending') return;
+    clearProgress();
+    remove(DATE_KEY);
+    setHasSave(false);
+    setGameDate(START_GAME_DATE);
+  }, [screen]);
+
+  // 엔딩 크레딧이 끝나거나 건너뛰면 시작 화면으로
+  const handleEndingDone = () => fadeToScreen('start');
+
   const handleProceed = () => {
+    // 마지막 달 에피소드를 마치면 다음 달로 넘어가지 않고 엔딩 크레딧
+    if (isEpisodeDay(gameDate) && getMonth(gameDate) === LAST_MONTH) {
+      fadeToScreen('ending');
+      return;
+    }
     let next = getNextWeekDate(gameDate);
     // 메인 에피소드가 없는 달은 말일을 건너뛰고 다음 달로
     if (isEpisodeDay(next) && !hasMainEpisode(getMonth(next))) next = getNextWeekDate(next);
@@ -132,6 +153,7 @@ function Game() {
       />
     );
   } else if (screen === 'intro') page = <IntroVideo onDone={handleIntroDone} />;
+  else if (screen === 'ending') page = <IntroVideo key="ending" src={endingVideo} onDone={handleEndingDone} />;
   else
     page = (
       <MainPage

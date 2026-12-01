@@ -7,11 +7,13 @@ import Icon from './Icon';
 const INTRO_VOLUME = 50;
 
 interface Props {
+  // 재생할 영상 (기본은 오프닝 영상, 엔딩 크레딧에도 같이 씀)
+  src?: string;
   onDone: () => void;
 }
 
 // 처음 입학할 때 보는 오프닝 영상 (텍스트 프롤로그 대신). 끝나거나 건너뛰면 onDone
-export default function IntroVideo({ onDone }: Props) {
+export default function IntroVideo({ src = introVideo, onDone }: Props) {
   // 건너뛰기 버튼 클릭 소리도 기본 설정값으로
   useDefaultSfxVolume();
   // 인트로 영상만 음소거 (설정 음량에는 영향 없음)
@@ -33,7 +35,7 @@ export default function IntroVideo({ onDone }: Props) {
     <div className="intro-video">
       <video
         className="intro-video__player"
-        src={introVideo}
+        src={src}
         autoPlay
         playsInline
         muted={muted}

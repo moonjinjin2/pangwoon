@@ -206,6 +206,10 @@ const CGS: Record<string, string> = Object.fromEntries(
 );
 // 예: cg('02_49')
 const cg = (name: string) => CGS[name];
+// 일러스트 주소 → 파일 이름('02_49'). 빌드마다 주소가 바뀌어도 해금 기록이 유지되게 이름으로 저장
+const CG_NAMES = new Map(Object.entries(CGS).map(([name, url]) => [url, name]));
+export const cgName = (url: string) => CG_NAMES.get(url);
+export const cgUrl = (name: string) => CGS[name];
 // 위험도 100 배드엔딩 일러스트 (히로인과 상관없이 이 그림으로 고정)
 const BAD_EXPOSED_CG = 'BAD_02_위험도100';
 

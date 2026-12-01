@@ -215,7 +215,6 @@ export default function EpisodeScene({ number, label, episode, date, background 
   const [lines, setLines] = useState(() => (replay ? getReplayLines(episode.lines, replay) : episode.lines));
   // 고른 선택지 번호 (나온 순서대로 기록해 다시 보기에 씀)
   const [picks, setPicks] = useState<number[]>([]);
-  const [index, setIndex] = useState(0);
   const [typed, setTyped] = useState(0);
   const [affection, setAffection] = useState<Partial<Affection>>({});
   // 선택지로 바뀐 스탯 합계 (에피소드를 무사히 끝내면 반영)
@@ -227,6 +226,8 @@ export default function EpisodeScene({ number, label, episode, date, background 
   };
   // from 번째부터 처음으로 보이는 대사 (없으면 -1)
   const nextVisible = (from: number, current = lines) => current.findIndex((l, i) => i >= from && visible(l));
+  // 첫 대사도 조건을 만족하는 대사부터 (12월처럼 루트별 대사가 앞에 몰려 있으면 0번이 다른 루트 대사일 수 있음)
+  const [index, setIndex] = useState(() => Math.max(0, nextVisible(0)));
   const [statChanges, setStatChanges] = useState<Partial<Record<StatKey, number>>>({});
   // 이번 에피소드의 위험도 (다시 보기에서는 오르지 않음)
   // 대사마다 한 번 굴린 결과를 기억해 둠 (뒤로 갔다가 다시 넘겨도 같은 결과가 나오게)
@@ -238,7 +239,7 @@ export default function EpisodeScene({ number, label, episode, date, background 
   };
   // total: 쌓인 위험도 · last: 방금 대사에서 오른 위험도 (다음 대사로 넘어가면 사라짐)
   const [risk, setRisk] = useState(() => {
-    const hit = hitRisk(lines[0]);
+    const hit = hitRisk(lines[index]);
     return { total: Math.min(RISK_LIMIT, hit?.amount ?? 0), last: hit };
   });
   const showRisk = !replay && hasRisk(episode.lines);
@@ -544,6 +545,8 @@ export default function EpisodeScene({ number, label, episode, date, background 
     let last: RiskHit | null = null;
     const changes: Partial<Affection>[] = [];
     const saved: StatPopup[] = [];
+    // 스킵으로 건너뛴 대사의 일러스트도 본 것으로 기록 (갤러리에서 열리게)
+    setSeenCgs((prev) => addCgs(prev, current, index + 1, target));
     for (let i = index + 1; i <= target; i++) {
       if (!visible(current[i])) continue;
       const hit = hitRisk(current[i]);
@@ -577,8 +580,15 @@ export default function EpisodeScene({ number, label, episode, date, background 
     else moveTo(target, current);
   };
 
+  // from~to 번째 대사 중 화면에 나오는 대사의 일러스트를 prev에 더함 (중복 없이)
+  const addCgs = (prev: string[], current: EpisodeLine[], from: number, to: number) => {
+    const added = current.slice(from, to + 1).flatMap((l) => (l.cg && visible(l) ? [l.cg] : []));
+    return added.every((c) => prev.includes(c)) ? prev : [...new Set([...prev, ...added])];
+  };
+
   // 배드엔딩 장면이 끝나면 발각 연출로
-  const finish = () => (badEnd ? setExposed(true) : onDone(affection, picks, statChanges, seenCgs));
+  // cgs: 방금 스킵으로 건너뛰어 아직 seenCgs에 반영되지 않은 일러스트까지 넣은 목록
+  const finish = (cgs = seenCgs) => (badEnd ? setExposed(true) : onDone(affection, picks, statChanges, cgs));
 
   // 다음 대사로 (마지막 대사였으면 에피소드 종료)
   const proceed = () => {
@@ -619,7 +629,7 @@ export default function EpisodeScene({ number, label, episode, date, background 
       while (last > index && !visible(lines[last])) last--;
       const total = badEnd || last === index ? 0 : moveTo(last, lines, true);
       if (caughtAt(total)) setTyped(Infinity);
-      else finish();
+      else finish(addCgs(seenCgs, lines, index + 1, last));
       return;
     }
     setFeedback(null);

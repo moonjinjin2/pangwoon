@@ -19,11 +19,12 @@ import {
   getEpisodeCgs,
   MAIN_EPISODE_MONTHS,
   guessSeenCgs,
+  cgName,
   portraitImage,
   type Affection,
   type Episode,
 } from '../utils/episode';
-import { PROGRESS_KEYS, loadChoices, loadEpisodeAffection, loadJSON, loadSeenCgs, loadSeenDates, normalizeCollection, useStoredState, type Collection } from '../utils/storage';
+import { PROGRESS_KEYS, loadChoices, loadEpisodeAffection, loadJSON, loadSeenCgs, loadSeenDates, normalizeCollection, unlockCgs, useStoredState, type Collection } from '../utils/storage';
 
 // 에피소드의 대표 배경: 지정된 에피소드 배경, 없으면 대사가 가장 많이 나오는 배경
 // 에피소드 장면처럼 아직 준비 안 된 배경은 school.jpg로
@@ -107,6 +108,16 @@ function EpisodeLog({ episode, onClose }: { episode: Episode; onClose: () => voi
   );
 }
 
+// 지금 저장된 게임에서 본 일러스트 주소 (기록이 없는 예전 세이브는 고른 선택지로 짐작)
+export function loadCurrentGameCgs() {
+  const { collection } = normalizeCollection(loadJSON<Collection>(PROGRESS_KEYS.collection, {}), loadSeenDates());
+  const affection = loadJSON<Affection>(PROGRESS_KEYS.affection, { minji: 0, siyeong: 0, emily: 0 });
+  return Object.values(collection).flatMap((id) => {
+    const episode = EPISODE_CATALOG.find((e) => e.id === id);
+    return episode ? loadSeenCgs(id) ?? guessSeenCgs(episode, loadChoices(id) ?? [], affection) : [];
+  });
+}
+
 // 메인 에피소드마다 들어갈 CG 수 (대본이 아직 없는 달도 이만큼 잠긴 칸으로 자리를 잡아 둠)
 const CGS_PER_EPISODE = 3;
 
@@ -125,8 +136,8 @@ function LockedCg() {
 }
 
 // CG 모아보기: 메인 에피소드(달)별로 묶어 보여주고, 아직 안 본 CG는 잠가 둠
-// unlocked: 이번 게임에서 실제로 본 일러스트
-function CgGallery({ unlocked, onView }: { unlocked: Set<string>; onView: (cg: string, episode: Episode) => void }) {
+// unlocked: 열어 줄 일러스트 주소
+export function CgGallery({ unlocked, onView }: { unlocked: Set<string>; onView: (cg: string, episode: Episode) => void }) {
   const groups = MAIN_EPISODE_MONTHS.map((month) => {
     const episode = getMainEpisode(month);
     const all = episode ? getEpisodeCgs(episode) : [];
@@ -200,15 +211,12 @@ export default function CollectionPage({ onClose }: Props) {
     .map((entry, i, list) => ({ ...entry, month: entry.month ?? nearestMonth(list, i) }));
 
   const current = entries.find((e) => e.number === selected) ?? entries[0];
-  // 이번 게임에서 실제로 본 일러스트 (기록이 없는 예전 세이브는 고른 선택지로 짐작)
+  // 이번 게임에서 실제로 본 일러스트
   const [unlockedCgs] = useState(() => {
-    const affection = loadJSON<Affection>(PROGRESS_KEYS.affection, { minji: 0, siyeong: 0, emily: 0 });
-    return new Set(
-      Object.values(collected).flatMap((id) => {
-        const episode = EPISODE_CATALOG.find((e) => e.id === id);
-        return episode ? loadSeenCgs(id) ?? guessSeenCgs(episode, loadChoices(id) ?? [], affection) : [];
-      }),
-    );
+    const cgs = loadCurrentGameCgs();
+    // 해금 기록이 생기기 전에 본 일러스트도 시작 화면 갤러리에 남게 함
+    unlockCgs(cgs.flatMap((url) => cgName(url) ?? []));
+    return new Set(cgs);
   });
 
   useEffect(() => {

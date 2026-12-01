@@ -26,9 +26,9 @@ import { DEFAULT_MAIN_LINE, getNextMainLine } from '../utils/mainTalk';
 import { MAIN_BGM, useBgm } from '../utils/bgm';
 import { ACTIVITIES, getLockedWeek, getWeekCost, getWeekResult, rollDays, type Effect, type Grade } from '../utils/activity';
 import type { Item } from '../utils/gacha';
-import { HEROINES, PLAYER_NAME, getEpisode, hasMainEpisode, type Affection, type Heroine } from '../utils/episode';
+import { HEROINES, PLAYER_NAME, cgName, getEpisode, hasMainEpisode, type Affection, type Heroine } from '../utils/episode';
 import { getWeekIndex, isEpisodeDay } from '../utils/gameDate';
-import { DEFAULT_TEXT_SPEED, PROGRESS_KEYS, SETTINGS_KEYS, canRevive, getCheckpointDate, getNextEpisodeNumber, saveCheckpoint, markCollected, saveChoices, saveEpisodeAffection, saveSeenCgs, useStoredState } from '../utils/storage';
+import { DEFAULT_TEXT_SPEED, PROGRESS_KEYS, SETTINGS_KEYS, canRevive, getCheckpointDate, getNextEpisodeNumber, saveCheckpoint, markCollected, saveChoices, saveEpisodeAffection, saveSeenCgs, unlockCgs, useStoredState } from '../utils/storage';
 
 interface Props {
   gameDate: string;
@@ -138,7 +138,10 @@ export default function MainPage({ gameDate, onExit, onGameOver, onRevive, onPro
   const completeEpisode = (number: number, id: string, changes: Partial<Affection>, picks?: number[], cgs?: string[]) => {
     markCollected(number, id, gameDate);
     if (picks) saveChoices(id, picks);
-    if (cgs) saveSeenCgs(id, cgs);
+    if (cgs) {
+      saveSeenCgs(id, cgs);
+      unlockCgs(cgs.flatMap((url) => cgName(url) ?? []));
+    }
     saveEpisodeAffection(id, changes);
     setAffection((prev) => {
       const next = { ...prev };

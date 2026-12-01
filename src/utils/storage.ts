@@ -39,6 +39,12 @@ export const SETTINGS_KEYS = {
   devMode: 'devMode',
 } as const;
 
+// 게임을 깨거나 새로 시작해도 남는 해금 기록 (시작 화면 갤러리)
+export const UNLOCK_KEYS = {
+  // 지금까지 한 번이라도 본 일러스트(CG) 파일 이름 목록
+  unlockedCgs: 'unlockedCgs',
+} as const;
+
 // 대사 한 글자가 나오는 간격(ms)
 export const TEXT_SPEEDS = [
   { key: 'slow', label: '느리게', ms: 70 },
@@ -236,6 +242,19 @@ export function loadSeenCgs(id: string): string[] | undefined {
 
 export function saveSeenCgs(id: string, cgs: string[]) {
   save(PROGRESS_KEYS.seenCgs, JSON.stringify({ ...loadJSON<Record<string, string[]>>(PROGRESS_KEYS.seenCgs, {}), [id]: cgs }));
+}
+
+// 지금까지 본 일러스트 파일 이름 (모든 게임 합쳐서)
+export function loadUnlockedCgs(): string[] {
+  const list = loadJSON<string[]>(UNLOCK_KEYS.unlockedCgs, []);
+  return Array.isArray(list) ? list.filter((name) => typeof name === 'string') : [];
+}
+
+// 본 일러스트를 해금 기록에 더함 (이미 있는 건 그대로)
+export function unlockCgs(names: string[]) {
+  const prev = loadUnlockedCgs();
+  const next = [...new Set([...prev, ...names])];
+  if (next.length !== prev.length) save(UNLOCK_KEYS.unlockedCgs, JSON.stringify(next));
 }
 
 // 같은 키를 쓰는 다른 화면(예: 메인 화면과 에피소드 화면의 설정)에 바뀐 값을 알리는 이벤트
