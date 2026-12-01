@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import backgroundImg from '../img/background/room.png';
 import chestImg from '../img/gacha/chest.png';
 import Backdrop from '../components/Backdrop';
@@ -92,7 +92,18 @@ export default function ShopPage({ coins, stats, onSpend, onUseItems, onClose }:
   const detailCount = detailItem ? (inventory[detailItem.id] ?? 0) : 0;
   // 방금 사용한 아이템 알림
   const [notice, setNotice] = useState<{ id: number; text: string } | null>(null);
-  const owned = SORTED_ITEMS.filter((item) => (inventory[item.id] ?? 0) > 0);
+  // 뽑기 연출 중에는 방금 뽑은 아이템을 보관함에서 빼고 보여줌 (뒤로 비쳐서 결과가 미리 보이지 않게)
+  const bagInventory = useMemo(() => {
+    if (!results) return inventory;
+    const next = { ...inventory };
+    for (const item of results) {
+      const left = (next[item.id] ?? 0) - 1;
+      if (left > 0) next[item.id] = left;
+      else delete next[item.id];
+    }
+    return next;
+  }, [inventory, results]);
+  const owned = SORTED_ITEMS.filter((item) => (bagInventory[item.id] ?? 0) > 0);
   // 보관함 효과 필터 (고른 효과가 있는 아이템만)
   const [filter, setFilter] = useState<ItemFilter>('all');
   const shown = owned.filter((item) => matchesFilter(item, filter));
@@ -129,13 +140,14 @@ export default function ShopPage({ coins, stats, onSpend, onUseItems, onClose }:
 
   // 아이템을 다 쓰면 선택 모드도 끝냄
   useEffect(() => {
-    if (owned.length === 0) stopSelecting();
-  }, [owned.length]);
+    // 뽑기 연출 중에는 뽑은 아이템이 잠시 빠져 있을 뿐이라 그대로 둠
+    if (owned.length === 0 && !results) stopSelecting();
+  }, [owned.length, results]);
 
   // 고른 효과의 아이템을 다 쓰면 전체 보기로
   useEffect(() => {
-    if (filter !== 'all' && shown.length === 0) setFilter('all');
-  }, [filter, shown.length]);
+    if (filter !== 'all' && shown.length === 0 && !results) setFilter('all');
+  }, [filter, shown.length, results]);
 
   // 상세 창의 아이템을 다 쓰면 창을 닫음
   useEffect(() => {
@@ -302,7 +314,7 @@ export default function ShopPage({ coins, stats, onSpend, onUseItems, onClose }:
                 <li key={item.id}>
                   <ItemCard
                     item={item}
-                    count={inventory[item.id]}
+                    count={bagInventory[item.id]}
                     selected={selecting ? selectedIds.has(item.id) : undefined}
                     onClick={() => (selecting ? toggleSelected(item.id) : setDetailItem(item))}
                   />

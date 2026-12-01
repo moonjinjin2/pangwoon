@@ -89,9 +89,10 @@ const STANDING_SCALES: Record<string, number> = {
   '04_23_32': 0.8,
   '04_23_33': 0.95,
   '03_23_37': 1,
+  '05_23_32': 0.9,
   '06_23_32': 0.85,
   '07_23_37': 0.9,
-  '08_23_32': 1,
+  '08_23_32': 0.85,
   '08_23_33': 1,
 };
 const STANDING_SCALE_BY_URL: Record<string, number> = Object.fromEntries(
@@ -108,7 +109,10 @@ const STANDING_LIFTS: Record<string, number> = {
   '02_23_37': 40,
   '04_23_32': 100,
   '04_23_33': 0,
+  '05_23_32': 30,
   '06_23_32': 20,
+  '07_23_37': 50,
+  '08_23_32': 70,
 };
 const STANDING_LIFT_BY_URL: Record<string, number> = Object.fromEntries(
   Object.entries(STANDING_LIFTS).flatMap(([name, lift]) => (STANDINGS[name] ? [[STANDINGS[name], lift]] : [])),

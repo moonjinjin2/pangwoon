@@ -486,7 +486,8 @@ export default function EpisodeScene({ number, label, episode, date, background 
   }, [typing, typed, typeMs]);
 
   // 호감도 변화를 더하고 (오르는 호감도에는 매력 보너스) 화면에 표시
-  const gainAffection = (changes: Partial<Affection>[]) => {
+  // skipped: 스킵으로 건너뛴 대사의 변화라 매력 팝업은 띄우지 않음
+  const gainAffection = (changes: Partial<Affection>[], skipped = false) => {
     const gained: Partial<Affection> = {};
     // 매력 보너스로 호감도가 원래보다 더 올랐는지
     let charmed = false;
@@ -498,7 +499,7 @@ export default function EpisodeScene({ number, label, episode, date, background 
       }
     }
     if (Object.keys(gained).length === 0) return;
-    if (charmed) queuePopups(['charm']);
+    if (charmed && !skipped) queuePopups(['charm']);
     setAffection((prev) => {
       const sum = { ...prev };
       for (const [key, value] of Object.entries(gained) as [Heroine, number][]) {
@@ -515,7 +516,8 @@ export default function EpisodeScene({ number, label, episode, date, background 
   };
 
   // target 번째 대사로 이동하며 그 사이(건너뛴 대사 포함)에 나온 위험·호감도를 반영
-  const moveTo = (target: number, current = lines) => {
+  // skipped: 스킵으로 건너뛴 거라 정신력·위장도·매력 팝업은 띄우지 않음 (수치만 반영)
+  const moveTo = (target: number, current = lines, skipped = false) => {
     let total = risk.total;
     let last: RiskHit | null = null;
     const changes: Partial<Affection>[] = [];
@@ -533,13 +535,13 @@ export default function EpisodeScene({ number, label, episode, date, background 
     }
     total = Math.max(0, Math.min(RISK_LIMIT, total));
     setRisk({ total, last });
-    queuePopups(saved);
+    if (!skipped) queuePopups(saved);
     // 위험도 문구와 같이 효과음 (정신력으로 회피했으면 위험도가 내려갈 때와 같은 소리)
     if (last) {
       if (last.avoided || last.amount < 0) playSound('riskDown');
       else if (last.amount > 0) playSound('riskUp');
     }
-    gainAffection(changes);
+    gainAffection(changes, skipped);
     // 결국 들켰으면 넘긴 위기 팝업은 띄우지 않음 (이번 선택지로 붙은 매력 팝업까지 지움)
     if (caughtAt(total)) setPopups([]);
     setIndex(target);
@@ -593,13 +595,13 @@ export default function EpisodeScene({ number, label, episode, date, background 
       // 남은 대사의 위험도도 반영해서, 100에 닿으면 마지막 대사에서 들킴
       let last = lines.length - 1;
       while (last > index && !visible(lines[last])) last--;
-      const total = badEnd || last === index ? 0 : moveTo(last);
+      const total = badEnd || last === index ? 0 : moveTo(last, lines, true);
       if (caughtAt(total)) setTyped(Infinity);
       else finish();
       return;
     }
     setFeedback(null);
-    moveTo(target);
+    moveTo(target, lines, true);
     setTyped(Infinity);
   };
 
