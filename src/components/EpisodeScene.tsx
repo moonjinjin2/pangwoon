@@ -45,6 +45,17 @@ const RISK_WARN = 60;
 // 대사가 나오며 오른 위험도 (avoided: 정신력으로 피함 · reduced: 위장도로 상승량이 줄어듦)
 type RiskHit = { amount: number; avoided: boolean; reduced: boolean };
 
+// 뒤로가기로 되돌아갈 때 쓰는 대사 하나 시점의 진행 상태
+interface BackSnapshot {
+  lines: EpisodeLine[];
+  picks: number[];
+  index: number;
+  affection: Partial<Affection>;
+  statChanges: Partial<Record<StatKey, number>>;
+  riskTotal: number;
+  cgSeenLine: EpisodeLine | null;
+}
+
 // 스탯 덕분에 위기를 넘겼을 때 화면 가운데에 띄우는 팝업 (확인을 누르면 닫힘)
 // 위장도: 상승량이 줄었을 때 · 정신력: 흥분 위험을 피했을 때 · 매력: 호감도 보너스가 붙었을 때
 type StatPopup = StatPopupKind;
@@ -218,7 +229,13 @@ export default function EpisodeScene({ number, label, episode, date, background 
   const nextVisible = (from: number, current = lines) => current.findIndex((l, i) => i >= from && visible(l));
   const [statChanges, setStatChanges] = useState<Partial<Record<StatKey, number>>>({});
   // 이번 에피소드의 위험도 (다시 보기에서는 오르지 않음)
-  const hitRisk = (l: EpisodeLine): RiskHit | null => (l.risk && !replay ? rollRisk(l.risk, stats.disguise, stats.mental, date ? getMonth(date) : undefined) : null);
+  // 대사마다 한 번 굴린 결과를 기억해 둠 (뒤로 갔다가 다시 넘겨도 같은 결과가 나오게)
+  const rolledRisks = useRef(new Map<EpisodeLine, RiskHit | null>());
+  const hitRisk = (l: EpisodeLine): RiskHit | null => {
+    if (!l.risk || replay) return null;
+    if (!rolledRisks.current.has(l)) rolledRisks.current.set(l, rollRisk(l.risk, stats.disguise, stats.mental, date ? getMonth(date) : undefined));
+    return rolledRisks.current.get(l)!;
+  };
   // total: 쌓인 위험도 · last: 방금 대사에서 오른 위험도 (다음 대사로 넘어가면 사라짐)
   const [risk, setRisk] = useState(() => {
     const hit = hitRisk(lines[0]);
@@ -249,6 +266,8 @@ export default function EpisodeScene({ number, label, episode, date, background 
     setPopups((prev) => prev.slice(1));
   };
   const [auto, setAuto] = useState(false);
+  // 뒤로가기로 돌아갈 수 있는 이전 대사들의 상태 (선택지를 고르면 비움: 고른 선택지는 되돌릴 수 없음)
+  const [history, setHistory] = useState<BackSnapshot[]>([]);
   const [logOpen, setLogOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   // 선택지에서 강조된 항목 (방향키·마우스로 고르고 Enter/Space로 선택)
@@ -518,6 +537,9 @@ export default function EpisodeScene({ number, label, episode, date, background 
   // target 번째 대사로 이동하며 그 사이(건너뛴 대사 포함)에 나온 위험·호감도를 반영
   // skipped: 스킵으로 건너뛴 거라 정신력·위장도·매력 팝업은 띄우지 않음 (수치만 반영)
   const moveTo = (target: number, current = lines, skipped = false) => {
+    // 뒤로가기로 돌아올 수 있게 지금 상태를 기록
+    const snapshot: BackSnapshot = { lines, picks, index, affection, statChanges, riskTotal: risk.total, cgSeenLine };
+    setHistory((prev) => [...prev, snapshot]);
     let total = risk.total;
     let last: RiskHit | null = null;
     const changes: Partial<Affection>[] = [];
@@ -625,6 +647,26 @@ export default function EpisodeScene({ number, label, episode, date, background 
       });
     }
     next(current);
+    setHistory([]);
+  };
+
+  // 이전 대사로 되돌림 (그 대사 이후에 오른 위험도·호감도도 함께 되돌리고, 문장은 다 나온 상태로)
+  const canGoBack = history.length > 0 && !blocked && !badEnd;
+  const goBack = () => {
+    if (!canGoBack) return;
+    const prev = history[history.length - 1];
+    setHistory(history.slice(0, -1));
+    setLines(prev.lines);
+    setPicks(prev.picks);
+    setIndex(prev.index);
+    setAffection(prev.affection);
+    setStatChanges(prev.statChanges);
+    setRisk({ total: prev.riskTotal, last: null });
+    setCgSeenLine(prev.cgSeenLine);
+    setFeedback(null);
+    setPopups([]);
+    setAuto(false);
+    setTyped(Infinity);
   };
 
   // 위험도가 100에 닿으면 그 대사를 다 보여주고 잠시 뒤 배드엔딩 장면(없으면 바로 발각 연출), 연출이 끝나면 엔딩으로
@@ -704,7 +746,11 @@ export default function EpisodeScene({ number, label, episode, date, background 
         if (e.key === 'Escape') setLogOpen(false);
         return;
       }
-      if (e.key === 'Escape') {
+      if (e.key === 'ArrowLeft' || e.key === 'Backspace') {
+        // 이전 대사로
+        e.preventDefault();
+        goBack();
+      } else if (e.key === 'Escape') {
         e.preventDefault();
         // 다시 보기에서는 ESC가 나가기
         if (onEndReplay) onEndReplay();
@@ -913,6 +959,12 @@ export default function EpisodeScene({ number, label, episode, date, background 
         showNext={!typing && !choosing}
         controls={
           <div className="g-talk__controls" onClick={(e) => e.stopPropagation()}>
+            <Button variant="ghost" onClick={goBack} disabled={!canGoBack} title="← / Backspace">
+              <svg viewBox="0 0 10 10" aria-hidden>
+                <path d="M8 1.5L3 5l5 3.5z" />
+              </svg>
+              이전
+            </Button>
             <Button variant="ghost" active={auto} onClick={() => setAuto(!auto)}>
               <svg viewBox="0 0 10 10" aria-hidden>
                 <path d="M2 1l7 4-7 4z" />

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import backgroundImg from '../img/background/room.png';
 import hayeongImg from '../img/character/hayeong/hayeong_main.png';
 import MonthPlan, { type Activity } from '../components/MonthPlan';
@@ -95,10 +95,16 @@ export default function MainPage({ gameDate, onExit, onGameOver, onRevive, onPro
   // 말일은 메인 에피소드 날 (메인 에피소드가 없는 달은 말일을 건너뛰지만, 이미 말일에 저장된 경우 평소처럼)
   const episodeDay = isEpisodeDay(gameDate) && hasMainEpisode(month);
 
-  // 대화창을 누르면 지금 상황에 맞는 추천·혼잣말로 바뀜 (날짜가 바뀌면 기본 대사로)
+  // 대화창을 누르면 지금 상황에 맞는 추천·혼잣말로 바뀜
+  // 처음 들어왔을 때는 기본 대사, 활동·에피소드를 마치고 날짜가 넘어가면 바뀐 상황에 맞는 혼잣말로 자동으로 바뀜
   const [talkLine, setTalkLine] = useState(DEFAULT_MAIN_LINE);
-  useEffect(() => setTalkLine(DEFAULT_MAIN_LINE), [gameDate]);
   const nextTalk = () => setTalkLine((current) => getNextMainLine({ stats, affection, coins, plans, week, month, episodeDay }, current));
+  const talkDate = useRef(gameDate);
+  useEffect(() => {
+    if (talkDate.current === gameDate) return;
+    talkDate.current = gameDate;
+    nextTalk();
+  }, [gameDate]);
 
   const changePlan = (week: number, activity: Activity) => {
     setPlans((prev) => prev.map((p, i) => (i === week ? activity : p)));
