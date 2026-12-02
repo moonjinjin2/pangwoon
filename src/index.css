@@ -4165,9 +4165,20 @@ body {
   gap: 12px;
 }
 
-/* 여러 개 사용 켜짐: 필터와 같은 칩, 켜져 있으면 진홍 */
+/* 여러 개 사용: 필터보다 크고 금빛 테로 눈에 띄게, 켜져 있으면 진홍 */
 .gacha-bag__select-toggle {
-  padding: 4px 12px;
+  padding: 7px 18px;
+  font-size: 0.9rem;
+  color: #f3dcb6;
+  border-color: rgba(243, 220, 182, 0.75);
+  box-shadow: 0 0 10px rgba(243, 220, 182, 0.2);
+}
+
+.gacha-bag__select-toggle:hover,
+.gacha-bag__select-toggle:focus-visible {
+  color: #fff3dc;
+  border-color: #f3dcb6;
+  box-shadow: 0 0 14px rgba(243, 220, 182, 0.45);
 }
 
 /* 선택 모드: 고르지 않은 카드는 살짝 어둡게 */
@@ -4387,6 +4398,43 @@ body {
 
 .gacha-scene:not(.gacha-scene--reveal) {
   cursor: pointer;
+}
+
+/* 연출 건너뛰기 (한 번 끝까지 본 뒤부터 오른쪽 아래에 나타남) */
+.gacha-scene__skip {
+  position: absolute;
+  bottom: 20px;
+  right: 24px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 20px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.05em;
+  color: #f3dcb6;
+  background: rgba(16, 4, 9, 0.7);
+  border: 1px solid rgba(243, 220, 182, 0.6);
+  border-radius: 6px;
+  cursor: pointer;
+  animation: gacha-fade-in 0.3s ease-out;
+}
+
+.gacha-scene__skip-hint {
+  font-weight: 400;
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
+  opacity: 0.75;
+}
+
+.gacha-scene__skip:hover,
+.gacha-scene__skip:focus-visible {
+  outline: none;
+  color: #fff3dc;
+  border-color: #f3dcb6;
+  box-shadow: 0 0 12px rgba(243, 220, 182, 0.45);
 }
 
 @keyframes gacha-fade-in {
@@ -4700,14 +4748,6 @@ body {
   to {
     transform: scale(1.15);
   }
-}
-
-.gacha-scene__skip {
-  position: absolute;
-  bottom: 24px;
-  font-family: var(--font-heading);
-  font-size: 0.85rem;
-  color: rgba(255, 220, 236, 0.6);
 }
 
 /* 팡!: 결과로 넘어갈 때 하얗게 번쩍이고 충격파 고리가 퍼짐 */
@@ -5933,6 +5973,37 @@ body {
   box-shadow: 0 0 0 1px #f0d29a, 0 0 14px rgba(240, 210, 154, 0.45);
 }
 
+/* 마우스를 올리면 카드 아래쪽에 그 아이템의 효과 */
+.gacha-card__tip {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 4px;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--g-text);
+  background: rgba(16, 4, 9, 0.92);
+  border-top: 1px solid color-mix(in srgb, var(--rarity) 60%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+.gacha-card__tip b {
+  color: #f3dcb6;
+}
+
+@media (hover: hover) {
+  .gacha-card--open:hover .gacha-card__tip,
+  .gacha-card--open:focus-visible .gacha-card__tip {
+    opacity: 1;
+  }
+}
+
 .gacha-card__mark {
   position: absolute;
   top: 4px;
@@ -6293,7 +6364,8 @@ body {
 
 /* 터치 기기: 키보드 단축키 안내는 숨김 */
 @media (pointer: coarse) {
-  .g-scene__skip-hint {
+  .g-scene__skip-hint,
+  .gacha-scene__skip-hint {
     display: none;
   }
 }

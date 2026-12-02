@@ -107,11 +107,13 @@ export default function ShopPage({ coins, stats, onSpend, onUseItems, onClose }:
   // 보관함 효과 필터 (고른 효과가 있는 아이템만)
   const [filter, setFilter] = useState<ItemFilter>('all');
   const shown = owned.filter((item) => matchesFilter(item, filter));
-  // 여러 개 선택 모드: 카드를 누르면 상세 창 대신 선택·해제 (아이템마다 1개씩)
+  // 여러 개 선택 모드: 카드를 누르면 상세 창 대신 선택·해제 (고른 아이템은 가진 개수만큼 모두 사용)
   const [selecting, setSelecting] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   // 다 써서 보관함에서 사라진 아이템은 빼고 셈
   const selectedItems = owned.filter((item) => selectedIds.has(item.id));
+  // 중복(×2, ×3…)까지 개수만큼 펼친 실제 사용 목록
+  const selectedUses = selectedItems.flatMap((item) => Array.from({ length: bagInventory[item.id] ?? 0 }, () => item));
   const stopSelecting = () => {
     setSelecting(false);
     setSelectedIds(new Set());
@@ -329,8 +331,8 @@ export default function ShopPage({ coins, stats, onSpend, onUseItems, onClose }:
               <span className="gacha-bag__summary">
                 {selectedItems.length > 0 ? (
                   <>
-                    <b>{selectedItems.length}개 선택</b>
-                    <span>{describeEffects(selectedItems)}</span>
+                    <b>{selectedUses.length}개 선택</b>
+                    <span>{describeEffects(selectedUses)}</span>
                   </>
                 ) : (
                   <span>사용할 아이템을 눌러 고르세요</span>
@@ -352,7 +354,7 @@ export default function ShopPage({ coins, stats, onSpend, onUseItems, onClose }:
                 data-sfx="none"
                 disabled={selectedItems.length === 0}
                 onClick={() => {
-                  consumeItems(selectedItems);
+                  consumeItems(selectedUses);
                   stopSelecting();
                 }}
               >

@@ -4,7 +4,8 @@ import crackImg from '../img/gacha/crack.png';
 import burstImg from '../img/gacha/burst.png';
 import { Sparkle } from './DecoFrame';
 import { playGachaOpen, playItemReveal, playSound } from '../utils/sfx';
-import { RARITY_META, getEffectParts, rarityRank, type Item } from '../utils/gacha';
+import { RARITY_META, describeEffects, getEffectParts, rarityRank, type Item } from '../utils/gacha';
+import { UNLOCK_KEYS, load, save } from '../utils/storage';
 
 interface Props {
   items: Item[];
@@ -67,7 +68,7 @@ const PHASE_IMAGES: Record<Exclude<Phase, 'reveal'>, string> = {
 };
 
 // 뽑기 연출: 수정 등장 → 균열과 빛(가장 높은 등급 색으로 빛남) → (SSS면) 빛 폭발 → 결과
-// 화면을 누르거나 Enter를 누르면 바로 결과로 넘어감
+// 처음 한 번은 연출을 끝까지 보여주고, 그 뒤로는 건너뛰기 버튼·화면 누르기·Enter로 바로 결과로 넘어감
 // 결과: 1개면 크게 보여주고 보관 / 바로 사용
 // 여러 개면 뒷면 카드가 주르륵 깔리고, 하나씩 눌러 공개할 때마다 등급 색 이펙트가 터짐 (모두 열기도 가능)
 // 다 열면 칸을 눌러 바로 사용할 것을 고름 (기본은 모두 보관)
@@ -103,6 +104,17 @@ export default function GachaScene({ items, onDone, againLabel, canAgain, onAgai
   };
   useEffect(() => () => flipTimers.current.forEach((t) => window.clearTimeout(t)), []);
 
+  // 연출을 한 번이라도 끝까지 봤으면 건너뛸 수 있음 (새 게임을 시작해도 유지)
+  const [canSkip] = useState(() => load(UNLOCK_KEYS.gachaSeen) === 'true');
+  useEffect(() => {
+    if (revealed && !canSkip) save(UNLOCK_KEYS.gachaSeen, 'true');
+  }, [revealed, canSkip]);
+  const skip = () => {
+    if (!canSkip || revealed) return;
+    stopSpin.current();
+    setStep(phases.length - 1);
+  };
+
   useEffect(() => {
     if (phase === 'reveal') return;
     const timer = setTimeout(() => setStep((s) => s + 1), PHASE_MS[phase]);
@@ -132,8 +144,9 @@ export default function GachaScene({ items, onDone, againLabel, canAgain, onAgai
       e.preventDefault();
       // 상점의 Esc(닫기)까지 전달되지 않게 막음
       e.stopImmediatePropagation();
-      // 결과 화면에서 Esc는 모두 보관하고 닫기 (연출 중에는 건너뛸 수 없음)
+      // 결과 화면에서 Esc는 모두 보관하고 닫기, 연출 중에는 (한 번 본 뒤라면) 건너뛰기
       if (revealed) onDone([]);
+      else skip();
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
@@ -143,9 +156,23 @@ export default function GachaScene({ items, onDone, againLabel, canAgain, onAgai
     <div
       className={`gacha-scene gacha-scene--${phase}`}
       style={{ '--glow': RARITY_META[best.rarity].color } as CSSProperties}
+      onClick={revealed ? undefined : skip}
     >
       {!revealed && (
         <>
+          {canSkip && (
+            <button
+              type="button"
+              className="gacha-scene__skip"
+              onClick={(e) => {
+                e.stopPropagation();
+                skip();
+              }}
+            >
+              <span>건너뛰기 ▸▸</span>
+              <span className="gacha-scene__skip-hint">Space / Enter</span>
+            </button>
+          )}
           <div className="gacha-scene__stage">
             <img key={phase} className="gacha-scene__crystal" src={PHASE_IMAGES[phase]} alt="" />
             {phase === 'crack' && (
@@ -197,7 +224,7 @@ export default function GachaScene({ items, onDone, againLabel, canAgain, onAgai
                         data-sfx={flipped[i] ? undefined : 'none'}
                         className={`gacha-card gacha-card--${item.rarity}${flipped[i] ? ' gacha-card--open' : ''}${useNow[i] ? ' gacha-card--on' : ''}`}
                         style={{ '--rarity': RARITY_META[item.rarity].color } as CSSProperties}
-                        aria-label={flipped[i] ? `${item.name}${useNow[i] ? ' (바로 사용)' : ''}` : `${i + 1}번 카드 열기`}
+                        aria-label={flipped[i] ? `${item.name} · ${describeEffects([item])}${useNow[i] ? ' (바로 사용)' : ''}` : `${i + 1}번 카드 열기`}
                         aria-pressed={flipped[i] ? useNow[i] : undefined}
                         // 뒤집기 전에는 공개, 다 연 뒤에는 바로 사용 고르기
                         onClick={() => (!flipped[i] ? flip(i) : allFlipped && toggle(i))}
@@ -208,6 +235,14 @@ export default function GachaScene({ items, onDone, againLabel, canAgain, onAgai
                             <img src={item.image} alt="" />
                             <span className="gacha-card__name">{item.name}</span>
                             {useNow[i] && <span className="gacha-card__mark">사용</span>}
+                            {/* 마우스를 올리면 그 아이템의 효과 */}
+                            <span className="gacha-card__tip" aria-hidden>
+                              {getEffectParts([item]).map(({ label, value }) => (
+                                <span key={label}>
+                                  {label} <b>+{value}</b>
+                                </span>
+                              ))}
+                            </span>
                           </span>
                         </span>
                         {/* 공개하는 순간의 이펙트: 섬광 + 퍼지는 고리 + 사방으로 튀는 별 조각 (열 때 붙어서 한 번 재생) */}

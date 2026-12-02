@@ -43,6 +43,8 @@ export const SETTINGS_KEYS = {
 export const UNLOCK_KEYS = {
   // 지금까지 한 번이라도 본 일러스트(CG) 파일 이름 목록
   unlockedCgs: 'unlockedCgs',
+  // 뽑기 연출을 끝까지 한 번 봤음 (그 뒤부터 연출 건너뛰기 가능)
+  gachaSeen: 'gachaSeen',
 } as const;
 
 // 대사 한 글자가 나오는 간격(ms)
