@@ -3,7 +3,7 @@ import minjiImg from '../img/character/minji/minji_default.png';
 import siyeongImg from '../img/character/siyeong/siyeong_default.png';
 import emilyImg from '../img/character/emily/emily_default.png';
 import dormRoomBg from '../img/background/하영 기숙사 내부_독백.png';
-import classroomBg from '../img/background/강의실_4월.png';
+import classroomBg from '../img/background/4월.png';
 import ballroomBg from '../img/background/무도회_5월.png';
 import barBg from '../img/background/술집_6월.png';
 import poolBg from '../img/background/수영장_78월.png';

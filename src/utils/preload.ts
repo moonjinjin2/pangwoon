@@ -17,6 +17,8 @@ export const CORE_IMAGES = Object.values(
       '!../img/background/ballet_theater.png',
       '!../img/background/intro_background.png',
       '!../img/background/room_test.jpg',
+      // 예전 4월 강의실 배경 (지금은 4월.png)
+      '!../img/background/강의실_4월.png',
       '!../img/character/minji/minji.png',
       '!../img/character/emily/emily.png',
       '!../img/character/hayeong/hayeong.png',
