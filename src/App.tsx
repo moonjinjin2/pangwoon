@@ -12,8 +12,10 @@ import { CORE_IMAGES, useMinLoading, usePreload } from './utils/preload';
 
 type Screen = 'start' | 'intro' | 'main' | 'ending';
 
-// 이 달 말일 에피소드가 마지막 (끝나면 엔딩 크레딧)
-const LAST_MONTH = 12;
+// 12월 말일 에피소드가 마지막 (끝나면 엔딩 크레딧)
+// 어떤 엔딩(해피·연애 실패·혼자)으로 끝나든, 혹은 날짜가 이미 그 뒤로 넘어가 있어도 다음 달로 가지 않고 크레딧
+const FINALE_DATE = `${START_GAME_DATE.slice(0, 4)}-12-31`;
+const isPastFinale = (date: string) => date > FINALE_DATE;
 
 // 지금 보고 있는 화면 (탭을 닫으면 사라지므로 새로 접속하면 시작 화면, 새로고침하면 보던 화면 유지)
 const SCREEN_KEY = 'screen';
@@ -59,6 +61,17 @@ function Game() {
     setFadeTo(next);
     setFade('out');
   };
+
+  // 엔딩 크레딧은 다른 전환 중이어도 반드시 넘어감 (무시되면 날짜가 다음 달로 넘어갈 수 있음)
+  const goToEnding = () => {
+    setFadeTo('ending');
+    setFade('out');
+  };
+
+  // 예전 버그로 12월 뒤(1월~)로 넘어가 저장된 게임은 이어하거나 새로고침하면 바로 엔딩 크레딧
+  useEffect(() => {
+    if (screen === 'main' && isPastFinale(gameDate)) setScreen('ending');
+  }, [screen, gameDate]);
 
   // 오프닝 영상이 끝나거나 건너뛰면 메인 화면으로
   const handleIntroDone = () => fadeToScreen('main');
@@ -125,14 +138,18 @@ function Game() {
   const handleEndingDone = () => fadeToScreen('start');
 
   const handleProceed = () => {
-    // 마지막 달 에피소드를 마치면 다음 달로 넘어가지 않고 엔딩 크레딧
-    if (isEpisodeDay(gameDate) && getMonth(gameDate) === LAST_MONTH) {
-      fadeToScreen('ending');
+    // 마지막 달 에피소드를 마치면(또는 이미 그 뒤라면) 다음 달로 넘어가지 않고 엔딩 크레딧
+    if (gameDate >= FINALE_DATE) {
+      goToEnding();
       return;
     }
     let next = getNextWeekDate(gameDate);
     // 메인 에피소드가 없는 달은 말일을 건너뛰고 다음 달로
     if (isEpisodeDay(next) && !hasMainEpisode(getMonth(next))) next = getNextWeekDate(next);
+    if (isPastFinale(next)) {
+      goToEnding();
+      return;
+    }
     save(DATE_KEY, next);
     setGameDate(next);
   };

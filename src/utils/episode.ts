@@ -4,24 +4,23 @@ import siyeongImg from '../img/character/siyeong/siyeong_default.png';
 import emilyImg from '../img/character/emily/emily_default.png';
 import dormRoomBg from '../img/background/하영 기숙사 내부_독백.png';
 import classroomBg from '../img/background/4월.png';
-import ballroomBg from '../img/background/무도회_5월.png';
-import barBg from '../img/background/술집_6월.png';
-import poolBg from '../img/background/수영장_78월.png';
-import studyroomBg from '../img/background/스터디룸_9월.png';
-import maidCafeBg from '../img/background/메이드카페_10월.png';
-import dormBackBg from '../img/background/11월/기숙사 뒷편_민지.png';
-import nightStreetBg from '../img/background/11월/밤거리_민지.png';
-import clawMachineBg from '../img/background/11월/인형뽑기_민지.png';
-import alleyBg from '../img/background/11월/골목길_민지.png';
-import roseGardenBg from '../img/background/11월/장미정원_에밀리.png';
-import dormHallBg from '../img/background/11월/기숙사 복도_시영&민지.png';
-import dormRooftopBg from '../img/background/11월/기숙사 옥상_시영.png';
-import winterDormBackBg from '../img/background/12월/기숙사 뒷편(겨울)_시영.png';
-import winterStreetBg from '../img/background/12월/밤거리(겨울)_민지.png';
-import secretPassageBg from '../img/background/12월/비밀통로_민지.png';
-import humanPassageBg from '../img/background/12월/인간세계 통로(공식)_에밀리.png';
-import innerRoseGardenBg from '../img/background/12월/장미정원 안쪽_에밀리.png';
-import winterRoseGardenBg from '../img/background/12월/장미정원(겨울)_에밀리.png';
+import ballroomBg from '../img/background/5월.png';
+import barBg from '../img/background/6월.png';
+import poolBg from '../img/background/7,8월.png';
+import studyroomBg from '../img/background/9월.png';
+import maidCafeBg from '../img/background/10월.png';
+import dormBackBg from '../img/background/11월/기숙사 뒷편 민지 11월.png';
+import nightStreetBg from '../img/background/12월/겨울 밤거리_민지 (2).png';
+import clawMachineBg from '../img/background/11월/인형뽑기 민지.png';
+import alleyBg from '../img/background/11월/골목길 민지 11월.png';
+import roseGardenBg from '../img/background/11월/장미정원 에밀리.png';
+import dormHallBg from '../img/background/11월/기숙사 복도_시영민지 (2).png';
+import dormRooftopBg from '../img/background/11월/기숙사 옥상 시영.png';
+import winterDormBackBg from '../img/background/12월/기숙사 뒷편 시영.png';
+import winterStreetBg from '../img/background/12월/겨울 밤거리_민지 (2).png';
+import secretPassageBg from '../img/background/12월/와인빛 커튼 너머의 비밀 통로-5.png';
+import humanPassageBg from '../img/background/12월/인간세계 통로 에밀리.png';
+import winterRoseGardenBg from '../img/background/12월/장미정원 에밀리.png';
 import type { Risk } from './storyStats';
 import type { StatKey } from '../components/StatsBox';
 import { loadChoices } from './storage';
@@ -329,7 +328,6 @@ export const READY_BACKGROUNDS = new Set<string>([
   winterStreetBg,
   secretPassageBg,
   humanPassageBg,
-  innerRoseGardenBg,
   winterRoseGardenBg,
 ]);
 
@@ -1179,7 +1177,7 @@ const EMILY_ROUTE_12 = withBadEnding(
     { text: '나는 에밀리가 내미는 화분을 받아 들었다. 두 사람은 정원 안쪽, 바람이 덜 드는 곳으로 천천히 걸었다.' },
 
     // 꽃을 좋아하냐고 물었던 사람
-    { speaker: 'player', text: '꽃을 직접 돌보고 있었구나. 몰랐어.', background: innerRoseGardenBg, stage: ['emily'] },
+    { speaker: 'player', text: '꽃을 직접 돌보고 있었구나. 몰랐어.', background: winterRoseGardenBg, stage: ['emily'] },
     { speaker: 'emily', text: '네가 저번에 꽃을 좋아하냐고 물었잖아?', expression: 'smile', voice: 'ep8/에밀리/에밀리14' },
     { speaker: 'player', text: '응. 기억나.' },
     { speaker: 'emily', text: '그때 네게 싫어하지 않는다고 했지만... 사실은… 좋아해.', expression: 'special', voice: 'ep8/에밀리/에밀리15' },

@@ -990,6 +990,34 @@ body {
   flex: 1;
 }
 
+/* 개발자 모드 비밀번호 입력 */
+.settings__password {
+  display: grid;
+  gap: calc(10 * var(--u));
+}
+
+.settings__password-input {
+  width: 100%;
+  padding: calc(10 * var(--u)) calc(14 * var(--u));
+  font-size: max(13px, calc(20 * var(--u)));
+  color: #f3dcb6;
+  background: rgba(16, 4, 9, 0.7);
+  border: 1px solid rgba(243, 220, 182, 0.5);
+  border-radius: 2px;
+  outline: none;
+}
+
+.settings__password-input:focus {
+  border-color: #f3dcb6;
+  box-shadow: 0 0 calc(10 * var(--u)) rgba(243, 220, 182, 0.35);
+}
+
+.settings__password-error {
+  margin: 0;
+  font-size: max(11px, calc(16 * var(--u)));
+  color: #ee6a82;
+}
+
 /* 설정 창 버튼은 모두 활동 결과창 확인 버튼과 같은 광택 명판 계열
    - 진홍(주요·고른 칸): 금속 그라데이션 테 + 윗부분이 빛나는 진홍 속판, 올리면 속판이 밝아지고 글자가 분홍빛으로 번짐
    - 어두운(보조): 같은 금속 테 + 윗부분이 살짝 빛나는 검붉은 속판

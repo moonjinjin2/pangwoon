@@ -5,6 +5,9 @@ import { SETTINGS_KEYS, TEXT_SPEEDS, useStoredState, type TextSpeed } from '../u
 import { DEFAULT_SFX_VOLUME, playSound } from '../utils/sfx';
 import { canFullscreen, enterFullscreen, exitFullscreen, useIsFullscreen } from '../utils/fullscreen';
 
+// 개발자 모드를 켤 때 입력하는 비밀번호
+const DEV_PASSWORD = 'hayeonglove';
+
 interface Props {
   volume: number;
   onChangeVolume: (volume: number) => void;
@@ -47,14 +50,32 @@ export default function SettingsModal({
   // 효과음 음량 (효과음은 저장된 값을 바로 읽어 쓰므로 여기서만 다룸)
   const [sfxVolume, setSfxVolume] = useStoredState(SETTINGS_KEYS.sfxVolume, DEFAULT_SFX_VOLUME);
   const fullscreen = useIsFullscreen();
+  // 개발자 모드 켜기: 비밀번호 입력칸 (null이면 닫힘)
+  const [devPassword, setDevPassword] = useState<string | null>(null);
+  const [devPasswordWrong, setDevPasswordWrong] = useState(false);
+  const closeDevPassword = () => {
+    setDevPassword(null);
+    setDevPasswordWrong(false);
+  };
+  const submitDevPassword = () => {
+    if (devPassword === DEV_PASSWORD) {
+      onChangeDevMode?.(true);
+      closeDevPassword();
+    } else {
+      setDevPasswordWrong(true);
+    }
+  };
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key !== 'Escape') return;
+      // 비밀번호 입력 중이면 입력칸만 닫음
+      if (devPassword !== null) closeDevPassword();
+      else onClose();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
+  }, [onClose, devPassword]);
 
   return (
     <Dialog title="설정" icon="gear" onClose={onClose} closeOnBackdrop className="settings-dialog">
@@ -163,12 +184,49 @@ export default function SettingsModal({
                     role="radio"
                     aria-checked={on === devMode}
                     active={on === devMode}
-                    onClick={() => onChangeDevMode(on)}
+                    // 켤 때는 비밀번호를 먼저 물어봄
+                    onClick={() => {
+                      if (on && !devMode) {
+                        setDevPassword('');
+                        return;
+                      }
+                      closeDevPassword();
+                      onChangeDevMode(on);
+                    }}
                   >
                     {label}
                   </Button>
                 ))}
               </div>
+              {devPassword !== null && (
+                <form
+                  className="settings__password"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    submitDevPassword();
+                  }}
+                >
+                  <input
+                    className="settings__password-input"
+                    type="password"
+                    placeholder="비밀번호"
+                    aria-label="개발자 모드 비밀번호"
+                    autoFocus
+                    value={devPassword}
+                    onChange={(e) => {
+                      setDevPassword(e.target.value);
+                      setDevPasswordWrong(false);
+                    }}
+                  />
+                  {devPasswordWrong && <p className="settings__password-error">비밀번호가 맞지 않아요</p>}
+                  <div className="settings__actions">
+                    <Button type="submit">확인</Button>
+                    <Button variant="ghost" onClick={closeDevPassword}>
+                      취소
+                    </Button>
+                  </div>
+                </form>
+              )}
               {devMode && (
                 <Button variant="ghost" onClick={onOpenDevEpisodes}>
                   🛠 에피소드 테스트
